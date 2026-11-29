@@ -32,6 +32,26 @@ CREATE TABLE users (
 
 
 -- =====================================================
+-- UNVERIFIED USERS
+-- =====================================================
+
+CREATE TABLE unverified_users (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+
+    username VARCHAR(100) NOT NULL UNIQUE,
+    email VARCHAR(255) NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
+
+    verification_token VARCHAR(255) NOT NULL UNIQUE,
+
+    expires_at DATETIME NOT NULL DEFAULT (CURRENT_TIMESTAMP + INTERVAL 1 HOUR),
+
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+
+) ENGINE=InnoDB;
+
+
+-- =====================================================
 -- SUBJECTS
 -- =====================================================
 

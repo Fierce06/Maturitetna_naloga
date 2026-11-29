@@ -7,6 +7,8 @@ const path = require('path');
 
 const requireAuth = require('./middleware/requireAuth');
 
+const rateLimit = require('express-rate-limit');
+
 const app = express();
 const PORT = 3200;
 
@@ -30,6 +32,41 @@ app.use(session({
 const onlineUsers = new Set();
 global.onlineUsers = onlineUsers;
 
+
+
+// General API rate limiter
+const generalLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000, // 15 minutes
+    limit: 100,               // 100 requests per IP
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    message: {
+        error: 'Too many requests. Please try again later.'
+    }
+});
+// Apply to all API endpoints
+app.use('/api/', generalLimiter);
+
+
+
+// Login rate limiter
+const loginLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 10,
+    message: {
+        error: 'Too many login attempts. Try again later.'
+    }
+});
+app.use('/api/auth/login', loginLimiter);
+
+
+// Registration rate limiter
+const registerLimiter = rateLimit({
+    windowMs: 60 * 60 * 1000,
+    limit: 5,
+    message: { error: 'Too many registration attempts.' }
+});
+app.use('/api/auth/register', registerLimiter);
 
 
 app.get('/index.html', (req, res) => {
@@ -90,6 +127,10 @@ app.get('/subject-info', requireAuth, (req, res) => {
 
 app.get('/friends', requireAuth, (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'friends.html'));
+});
+
+app.get('/verify-email', (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'verification.html'));
 });
 
 // API za prijavo in registracijo

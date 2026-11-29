@@ -45,7 +45,7 @@ $(document).ready(function () {
                     return;
                 }
                 
-                $('#admin-success').text('Sucesful registration! You can now log in.');
+                $('#admin-success').text('Successful registration! Please check your email to verify your account.');
                 $('#admin-success').show();
             },
             error: function (xhr) {

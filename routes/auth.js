@@ -6,9 +6,53 @@ const requireAuth = require('../middleware/requireAuth');
 
 const DUMMY_BCRYPT_HASH = bcrypt.hashSync((process.env.APP_SECRET || '') + 'dummy', 10);
 
+const { sendVerificationEmail } = require('../services/emailServices');
+
+/**
+ * Hash a password using bcrypt with a salt.
+ * @param {string} password - The password to hash.
+ * @returns {Promise<string>} - A promise that resolves to the hashed password.
+ */
 function hashPassword(password) {
     return bcrypt.hash((process.env.APP_SECRET || '') + password, 10);
 }
+
+/**
+ * Verify a user's email address.
+ * @param {*} req 
+ * @param {*} res 
+ * @returns 
+ */
+async function verifyEmail(req, res) {
+    const token = req.params.token || req.query.token;
+
+    if (!token) {
+        return res.status(400).json({ success: false, error: 'Missing token' });
+    }
+
+    try {
+        const user = await dbUsers.verifyUser(token);
+
+        if (!user) {
+            return res.status(400).json({ success: false, error: 'Invalid or expired token' });
+        }
+
+        return res.json({ success: true, message: 'Email verified successfully' });
+    } catch (err) {
+        console.error(err);
+        return res.status(500).json({ success: false, error: 'Error verifying email' });
+    }
+}
+
+/**
+ * Verify a user's email address using a token.
+ * @route GET /verify-email
+ * @route GET /verify-email/:token
+ * @param {string} token - The token used to verify the user's email.
+ * @returns {object} - JSON object indicating success or failure.
+ */
+router.get('/verify-email', verifyEmail);
+router.get('/verify-email/:token', verifyEmail);
 
 /**
  * Get the token usage for the currently logged-in user.
@@ -54,15 +98,18 @@ router.post('/register', async (req, res) => {
         // Hash the password before storing it
         const passwordHash = await hashPassword(password);
 
-        await dbUsers.createUser(username, email, passwordHash);
-        res.json({ success: true });
+        const linkToken = bcrypt.hashSync((process.env.APP_SECRET || '') + username + email + Date.now(), 10);
+
+        await dbUsers.createUnverifiedUser(username, email, passwordHash, linkToken);
+        await sendVerificationEmail(email, linkToken);
+        return res.json({ success: true });
     } catch (err) {
         if (err.code === 'ER_DUP_ENTRY' || err.errno === 1062) {
-            return res.status(409).json({ success: false, error: 'User with this username already exists!' });
+            return res.status(409).json({ success: false, error: 'A user with this username or email already exists.' });
         }
 
         console.error(err);
-        res.status(500).json({ success: false, error: 'Error creating user' });
+        return res.status(500).json({ success: false, error: 'Error creating user or sending verification email' });
     }
 });
 

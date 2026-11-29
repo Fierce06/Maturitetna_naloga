@@ -118,3 +118,64 @@ module.exports.getTokenUse = async function(id) {
     const [rows] = await client.query(query, [id]);
     return rows[0];
 }
+
+/**
+ * Create an unverified user.
+ * @param {*} username
+ * @param {*} email
+ * @param {*} passwordHash
+ * @param {*} verificationToken
+ */
+module.exports.createUnverifiedUser = async function(username, email, passwordHash, verificationToken) {
+    const user = `SELECT * FROM users WHERE username = ? OR email = ?`;
+    const [existingUsers] = await client.query(user, [username, email]);
+    if (existingUsers.length > 0) {
+        throw new Error('Username or email already exists');
+    }
+    const insertQuery = `INSERT INTO unverified_users (username, email, password_hash, verification_token)
+            VALUES (?, ?, ?, ?)`;
+    await client.query(insertQuery, [username, email, passwordHash, verificationToken]);
+}
+
+/**
+ * Verify a user by their verification token.
+ * @param {string} token
+ * @returns
+ */
+module.exports.verifyUser = async function(token) {
+    const connection = await client.getConnection();
+    let transactionStarted = false;
+
+    try {
+        await connection.beginTransaction();
+        transactionStarted = true;
+
+        const selectQuery = `SELECT * FROM unverified_users
+            WHERE verification_token = ? AND expires_at > NOW()
+            LIMIT 1 FOR UPDATE`;
+        const [rows] = await connection.query(selectQuery, [token]);
+        if (rows.length === 0) {
+            await connection.rollback();
+            transactionStarted = false;
+            return null;
+        }
+
+        const user = rows[0];
+        const insertQuery = `INSERT INTO users (username, email, password_hash)
+                VALUES (?, ?, ?)`;
+        const [result] = await connection.query(insertQuery, [user.username, user.email, user.password_hash]);
+        await connection.query('INSERT INTO token_use (user_id, tokens_used) VALUES (?, 0)', [result.insertId]);
+        await connection.query('DELETE FROM unverified_users WHERE id = ?', [user.id]);
+
+        await connection.commit();
+        transactionStarted = false;
+        return user;
+    } catch (err) {
+        if (transactionStarted) {
+            await connection.rollback();
+        }
+        throw err;
+    } finally {
+        connection.release();
+    }
+}
