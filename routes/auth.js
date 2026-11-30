@@ -4,7 +4,7 @@ const dbUsers = require('../model/dbUsers');
 const bcrypt = require('bcrypt');
 const requireAuth = require('../middleware/requireAuth');
 
-const DUMMY_BCRYPT_HASH = bcrypt.hashSync((process.env.APP_SECRET || '') + 'dummy', 10);
+const DUMMY_BCRYPT_HASH = bcrypt.hashSync('dummy', 10);
 
 const { sendVerificationEmail } = require('../services/emailServices');
 
@@ -14,7 +14,26 @@ const { sendVerificationEmail } = require('../services/emailServices');
  * @returns {Promise<string>} - A promise that resolves to the hashed password.
  */
 function hashPassword(password) {
-    return bcrypt.hash((process.env.APP_SECRET || '') + password, 10);
+    return bcrypt.hash(password, 10);
+}
+
+/**
+ * Verify a password and report whether an older APP_SECRET-peppered hash
+ * should be migrated to a normal bcrypt hash.
+ */
+async function verifyPassword(password, passwordHash) {
+    if (await bcrypt.compare(password, passwordHash)) {
+        return { ok: true, needsMigration: false };
+    }
+
+    if (process.env.APP_SECRET) {
+        const legacyOk = await bcrypt.compare(process.env.APP_SECRET + password, passwordHash);
+        if (legacyOk) {
+            return { ok: true, needsMigration: true };
+        }
+    }
+
+    return { ok: false, needsMigration: false };
 }
 
 /**
@@ -111,7 +130,7 @@ router.post('/register', async (req, res) => {
         await dbUsers.createUnverifiedUser(username, email, passwordHash, linkToken);
         const result = await sendVerificationEmail(email, linkToken);
         if (result.skipped) {
-            verifyEmail(req, res); // Automatically verify the email if sending failed
+            await dbUsers.verifyUser(linkToken);
         }
         return res.json({ success: true });
     } catch (err) {
@@ -143,16 +162,16 @@ router.post('/login', async (req, res) => {
 
         // If the user does not exist, perform a dummy bcrypt comparison to mitigate timing attacks
         if (!user) {
-            await bcrypt.compare((process.env.APP_SECRET || '') + password, DUMMY_BCRYPT_HASH);
+            await bcrypt.compare(password, DUMMY_BCRYPT_HASH);
             return res.status(400).json({ success: false, error: 'Invalid username or password' });
         }
 
         // If the user exists, check for failed attempts and lockout
-        const consecutiveFailedAttempts = parseInt(user.consecutive_failed_attempts, 10) + 1;
+        const consecutiveFailedAttempts = (Number.parseInt(user.consecutive_failed_attempts, 10) || 0) + 1;
         // Store the original consecutive failed attempts before any updates
-        const consecutiveFailedAttemptsNotChanged = parseInt(user.consecutive_failed_attempts, 10);
+        const consecutiveFailedAttemptsNotChanged = Number.parseInt(user.consecutive_failed_attempts, 10) || 0;
         // Store the original failed attempts before any updates
-        let failedAttempts = parseInt(user.failed_attempts, 10);
+        let failedAttempts = Number.parseInt(user.failed_attempts, 10) || 0;
 
         // Check if the account is locked
         if (user.locked_until && user.locked_until > new Date()) {
@@ -168,11 +187,12 @@ router.post('/login', async (req, res) => {
         // If the account was previously locked but the lockout period has expired, reset failed attempts
         if (user.locked_until && user.locked_until < new Date()) {
             const userUpdated = await dbUsers.updateFailedAttempts(0, null, consecutiveFailedAttemptsNotChanged, username);
-            failedAttempts = parseInt(userUpdated.failed_attempts, 10);
+            failedAttempts = Number.parseInt(userUpdated.failed_attempts, 10) || 0;
         }
 
         // Compare the provided password with the stored password hash
-        const ok = await bcrypt.compare((process.env.APP_SECRET || '') + password, user.password_hash);
+        const passwordResult = await verifyPassword(password, user.password_hash);
+        const ok = passwordResult.ok;
 
         // If the password is incorrect, increment failed attempts and check for lockout
         if (ok === false) {
@@ -194,6 +214,9 @@ router.post('/login', async (req, res) => {
         }
 
         // If the password is correct, reset failed attempts and lockout time
+        if (passwordResult.needsMigration) {
+            await dbUsers.updateAdminPassword(await hashPassword(password), user.id);
+        }
         await dbUsers.updateFailedAttempts(0, null, 0, username);
 
         // Set session variables for the logged-in user
@@ -237,7 +260,8 @@ router.post('/change-password', requireAuth, async (req, res) => {
             return res.status(404).json({ success: false, error: 'User not found' });
         }
 
-        const ok = await bcrypt.compare((process.env.APP_SECRET || '') + currentPassword, user.password_hash);
+        const passwordResult = await verifyPassword(currentPassword, user.password_hash);
+        const ok = passwordResult.ok;
 
         if (ok === false) {
             return res.status(400).json({ success: false, error: 'Password is not correct' });

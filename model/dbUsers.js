@@ -39,13 +39,16 @@ module.exports.getAdminById = async function(id) {
  * @param {string} passwordHash 
  * @returns 
  */
-module.exports.createUser = async function(username, email, passwordHash) {
+module.exports.createUser = async function(username, email, passwordHash) {a
     const insertQuery = `INSERT INTO users (username, email, password_hash)
             VALUES (?, ?, ?)`;
     const [result] = await client.query(insertQuery, [username, email, passwordHash]);
     const createTokenUseQuery = `INSERT INTO token_use (user_id, tokens_used)
             VALUES (?, 0)`;
     await client.query(createTokenUseQuery, [result.insertId]);
+    const createSubscriptionQuery = `INSERT INTO subscription (user_id, plan_name, start_date, end_date)
+            VALUES (?, 'free', NOW(), NOW() + INTERVAL 30 DAY)`;
+    await client.query(createSubscriptionQuery, [result.insertId]);
     const selectQuery = 'SELECT id, username, password_hash, failed_attempts, locked_until, created_at, consecutive_failed_attempts FROM users WHERE id = ? LIMIT 1';
     const [rows] = await client.query(selectQuery, [result.insertId]);
     return rows[0];
