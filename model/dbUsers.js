@@ -102,8 +102,8 @@ module.exports.updateUsername = async function(username, id) {
  * @returns 
  */
 module.exports.updateTokenUse = async function(tokenUse, id) {
-    const query = 'UPDATE token_use SET tokens_used = tokens_used + ? WHERE user_id = ?';
-    await client.query(query, [tokenUse, id]);
+    const query = 'UPDATE token_use SET tokens_used = tokens_used + ?, month_usage = month_usage + ? WHERE user_id = ?';
+    await client.query(query, [tokenUse, tokenUse, id]);
     const [rows] = await client.query('SELECT * FROM token_use WHERE id = ? LIMIT 1', [id]);
     return rows[0];
 }
@@ -178,4 +178,12 @@ module.exports.verifyUser = async function(token) {
     } finally {
         connection.release();
     }
+}
+
+/**
+ * Clean up old unverified users whose verification tokens have expired.
+ */
+module.exports.cleanUpOldUnverifiedUsers = async function() {
+    const query = 'DELETE FROM unverified_users WHERE expires_at < NOW()';
+    await client.query(query);
 }

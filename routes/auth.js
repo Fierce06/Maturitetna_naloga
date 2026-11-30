@@ -84,6 +84,14 @@ router.post('/register', async (req, res) => {
         return res.status(400).json({ success: false, error: 'Missing required fields' });
     }
 
+    const allowedEmailDomains = ['gmail.com', 'outlook.com', 'yahoo.com'];
+
+    // Check if the email domain is allowed
+    const emailDomain = email.split('@')[1];
+    if (!allowedEmailDomains.includes(emailDomain)) {
+        return res.status(400).json({ success: false, error: 'Email domain not allowed. Only Gmail, Outlook, and Yahoo email addresses are allowed.' });
+    }
+
     // Check if the password and password confirmation match
     if (password !== passwordConfirm) {
         return res.status(400).json({ success: false, error: 'Passwords do not match' });
@@ -101,7 +109,10 @@ router.post('/register', async (req, res) => {
         const linkToken = bcrypt.hashSync((process.env.APP_SECRET || '') + username + email + Date.now(), 10);
 
         await dbUsers.createUnverifiedUser(username, email, passwordHash, linkToken);
-        await sendVerificationEmail(email, linkToken);
+        const result = await sendVerificationEmail(email, linkToken);
+        if (result.skipped) {
+            verifyEmail(req, res); // Automatically verify the email if sending failed
+        }
         return res.json({ success: true });
     } catch (err) {
         if (err.code === 'ER_DUP_ENTRY' || err.errno === 1062) {

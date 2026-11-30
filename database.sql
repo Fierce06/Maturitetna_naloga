@@ -399,6 +399,7 @@ CREATE TABLE token_use (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     user_id INT UNSIGNED NOT NULL,
     tokens_used INT UNSIGNED NOT NULL DEFAULT 0,
+    month_usage INT UNSIGNED NOT NULL DEFAULT 10000,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT fk_token_use_user
@@ -416,7 +417,8 @@ CREATE TABLE token_use (
 CREATE TABLE subscription (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     user_id INT UNSIGNED NOT NULL,
-    plan_name ENUM('basic', 'premium', 'enterprise') NOT NULL,
+    plan_name ENUM('free', 'pro', 'max', 'premium') NOT NULL DEFAULT 'free',
+    monthly_limit INT UNSIGNED NOT NULL DEFAULT 10000,
     start_date DATE NOT NULL,
     end_date DATE NOT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,

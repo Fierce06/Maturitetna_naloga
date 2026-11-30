@@ -9,6 +9,7 @@ function getTokenUsage() {
             }
 
             $('#tokensUsed').text(response.tokenUse.tokens_used);
+            $('#monthlyUsage').text(response.tokenUse.month_usage);
         }
     });
 }

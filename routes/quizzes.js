@@ -4,6 +4,7 @@ const dbQuizzes = require('../model/dbQuizzes');
 const requireAuth = require('../middleware/requireAuth');
 const openRouter = require('../ai/openrouter');
 const dbNotebook = require('../model/dbNotebook');
+const dbAiUsage = require('../model/dbAiUsage');
 
 /**
  * Remove HTML tags and styles from the given content.
@@ -148,6 +149,12 @@ router.post('/', requireAuth, async (req, res) => {
     }
 
     try {
+
+        const tokensLeft = await dbAiUsage.monthlyTokensLeft(user_id);
+        if (tokensLeft < 1000) { // Assuming each connection generation costs 300 tokens
+            return res.status(403).json({ error: 'Not enough tokens left for this month to generate note connections.' });
+        }
+
         // Generate quiz using OpenRouter
         const newQuestions = await openRouter.generateQuiz({
             topic: removeHtmlAndStyles(topic),
@@ -187,6 +194,11 @@ router.post('/create', requireAuth, async (req, res) => {
     }
 
     try {
+        const tokensLeft = await dbAiUsage.monthlyTokensLeft(user_id);
+        if (tokensLeft < 1200) { // Assuming each quiz creation costs 500 tokens
+            return res.status(403).json({ error: 'Not enough tokens left for this month to create the quiz.' });
+        }
+
         var topic = '';
         var first_subject_id = null;
         for (const note_id of note_ids) {

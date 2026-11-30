@@ -3,6 +3,7 @@ const router = express.Router();
 const dbNotebook = require('../model/dbNotebook');
 const requireAuth = require('../middleware/requireAuth');
 const openrouter = require('../ai/openrouter');
+const dbAiUsage = require('../model/dbAiUsage');
 
 /**
  * Get all notes for the authenticated user.
@@ -130,6 +131,11 @@ router.post('/generate-connections', requireAuth, async (req, res) => {
     const { noteContent, title, id } = req.body;
 
     try {
+        const tokensLeft = await dbAiUsage.monthlyTokensLeft(user_id);
+        if (tokensLeft < 1000) { // Assuming each connection generation costs 300 tokens
+            return res.status(403).json({ error: 'Not enough tokens left for this month to generate note connections.' });
+        }
+
         const sourceId = Number(id);
         if (!Number.isInteger(sourceId) || sourceId <= 0) {
             return res.status(400).json({

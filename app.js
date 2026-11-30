@@ -12,7 +12,10 @@ const rateLimit = require('express-rate-limit');
 const app = express();
 const PORT = 3200;
 
-// Globalni middleware
+// Trust proxy for rate limiting and session handling
+app.set('trust proxy', 1);
+
+// Global middleware
 app.use(express.json({ limit: '4mb' }));
 app.use(express.urlencoded({ extended: true }));
 
@@ -34,18 +37,18 @@ global.onlineUsers = onlineUsers;
 
 
 
-// General API rate limiter
-const generalLimiter = rateLimit({
-    windowMs: 15 * 60 * 1000, // 15 minutes
-    limit: 100,               // 100 requests per IP
-    standardHeaders: 'draft-8',
-    legacyHeaders: false,
-    message: {
-        error: 'Too many requests. Please try again later.'
-    }
-});
-// Apply to all API endpoints
-app.use('/api/', generalLimiter);
+// // General API rate limiter
+// const generalLimiter = rateLimit({
+//     windowMs: 15 * 60 * 1000, // 15 minutes
+//     limit: 100,               // 100 requests per IP
+//     standardHeaders: 'draft-8',
+//     legacyHeaders: false,
+//     message: {
+//         error: 'Too many requests. Please try again later.'
+//     }
+// });
+// // Apply to all API endpoints
+// app.use('/api/', generalLimiter);
 
 
 
@@ -67,6 +70,25 @@ const registerLimiter = rateLimit({
     message: { error: 'Too many registration attempts.' }
 });
 app.use('/api/auth/register', registerLimiter);
+
+// Midnight proccesses
+const cron = require('node-cron');
+const midnight = require('./server/midnight');
+
+cron.schedule('0 0 * * *', async () => {
+    console.log('Running midnight process...');
+
+    try {
+        await midnight.resetMonthlyUsage();
+        await midnight.cleanUpOldUnverifiedUsers();
+
+        console.log('Midnight process completed.');
+    } catch (error) {
+        console.error('Midnight process failed:', error);
+    }
+}, {
+    timezone: 'Europe/Ljubljana'
+});
 
 
 app.get('/index.html', (req, res) => {
@@ -133,7 +155,7 @@ app.get('/verify-email', (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'verification.html'));
 });
 
-// API za prijavo in registracijo
+// API for authentication, subjects, exams, notebook, profile photo, quizzes, friends, and battles
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/subjects', require('./routes/subjects'));
 app.use('/api/exams', require('./routes/exams'));
