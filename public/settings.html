@@ -74,25 +74,25 @@
                 </button>
             </nav>
                         <!-- LEGAL DOCUMENTS -->
-<div class="mt-auto pt-4">
-    <div class="flex justify-center gap-3 border-t border-slate-200 pt-3">
-        <a href="/legal/legal/privacy-policy.pdf"
-           target="_blank"
-           rel="noopener noreferrer"
-           class="text-xs text-slate-400 hover:text-blue-600">
-            Privacy Policy
-        </a>
+            <div class="mt-auto pt-4">
+                <div class="flex justify-center gap-3 border-t border-slate-200 pt-3">
+                    <a href="/legal/legal/privacy-policy.pdf"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-xs text-slate-400 hover:text-blue-600">
+                        Privacy Policy
+                    </a>
 
-        <span class="text-slate-300">|</span>
+                    <span class="text-slate-300">|</span>
 
-        <a href="/legal/legal/terms-of-service.pdf"
-           target="_blank"
-           rel="noopener noreferrer"
-           class="text-xs text-slate-400 hover:text-blue-600">
-            Terms of Service
-        </a>
-    </div>
-</div>
+                    <a href="/legal/legal/terms-of-service.pdf"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-xs text-slate-400 hover:text-blue-600">
+                        Terms of Service
+                    </a>
+                </div>
+            </div>
         </aside>
 
     <main class="min-w-0 flex-1">
@@ -112,9 +112,7 @@
             <form id="accountForm" class="space-y-5">
                 <div class="max-w-xl">
                     <label for="username" class="mb-2 block text-sm font-medium">Username</label>
-                    <input id="username" name="username" required minlength="3" maxlength="100" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 outline-none focus:border-blue-400">
-                </div>
-                <div class="flex justify-end border-t border-slate-100 pt-5">
+                    <input id="username" name="username" required minlength="3" maxlength="100" class="w-full mb-4 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 outline-none focus:border-blue-400">
                     <button class="rounded-xl bg-blue-600 px-3 py-2 font-medium text-white hover:bg-blue-500" type="submit">Save changes <i class="bi bi-check2 ml-2"></i></button>
                 </div>
             </form>
@@ -177,9 +175,8 @@
                     <label for="confirmPassword" class="mb-2 block text-sm font-medium">Confirm new password</label>
                     <input id="confirmPassword" type="password" minlength="10" autocomplete="new-password" required class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
                 </div>
-                <div class="flex justify-end border-t border-slate-100 pt-5">
-                    <button type="submit" class="rounded-xl bg-blue-600 px-3 py-2 font-medium text-white hover:bg-blue-500">Update password <i class="bi bi-key ml-2"></i></button>
-                </div>
+                <button type="submit" class="rounded-xl bg-blue-600 px-3 py-2 font-medium text-white hover:bg-blue-500">Update password <i class="bi bi-key ml-2"></i></button>
+                
             </form>
         </section>
 
@@ -200,6 +197,88 @@
 
         <footer class="pb-4 text-center text-sm text-slate-400">StudyGraph &copy; 2026</footer>
     </main>
+
+    
+    <div id="deleteAccountModal"
+        class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="deleteAccountTitle">
+
+        <div class="w-full max-w-md overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-2xl shadow-slate-950/20">
+
+            <!-- Header -->
+            <div class="flex items-start justify-between border-b border-slate-100 px-6 py-5">
+                <div class="flex items-center gap-3">
+                    <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-red-100 text-red-600">
+                        <i class="bi bi-shield-exclamation text-2xl"></i>
+                    </div>
+
+                    <div>
+                        <p class="text-xs font-bold uppercase tracking-[0.18em] text-red-600">
+                            Danger Zone
+                        </p>
+                        <h2 id="deleteAccountTitle" class="mt-1 text-xl font-bold tracking-tight text-slate-900">
+                            Delete Account
+                        </h2>
+                    </div>
+                </div>
+
+                <button id="closeDeleteAccountModal" type="button"
+                    class="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+                    aria-label="Close delete account dialog">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+
+            <!-- Content -->
+            <div class="p-6">
+
+                <form id="deleteAccountForm">
+                    <label for="username" class="mb-2 block text-sm font-semibold text-slate-700">
+                        Confirm your identity
+                    </label>
+
+                    <p class="mb-3 text-sm text-slate-500">
+                        Enter your password to confirm that you want to delete your account. This action is irreversible and will permanently remove all your data.
+                    </p>
+
+                    <div class="relative">
+                        <i class="bi bi-person absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+
+                        <input id="deletePassword" name="deletePassword" type="password"
+                            required maxlength="50"
+                            placeholder="Enter your password to confirm deletion"
+                            autocomplete="deletePassword"
+                            class="w-full rounded-xl border border-slate-200 bg-slate-50 py-3 pl-10 pr-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-red-400 focus:bg-white focus:ring-4 focus:ring-red-100">
+                    </div>
+
+                    <!-- Buttons -->
+                    <div class="mt-6 flex items-center gap-3">
+                        <button id="cancelDeleteAccount" type="button"
+                            class="flex-1 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 hover:text-slate-900">
+                            Cancel
+                        </button>
+
+                        <button type="submit"
+                            class="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 px-4 py-3 text-sm font-semibold text-white shadow-sm shadow-red-200 transition hover:bg-red-700 hover:shadow-md active:scale-[0.98]">
+                            <i class="bi bi-trash3"></i>
+                            Delete Account
+                        </button>
+                    </div>
+                </form>
+
+                <p id="accountDeleteMessage"
+                    class="mt-4 hidden rounded-lg p-3 text-sm">
+                </p>
+
+                <p class="mt-5 text-center text-xs text-slate-400">
+                    This action is irreversible. Once you delete your account, all your data will be permanently removed and cannot be recovered.
+                </p>
+            </div>
+        </div>
+    </div>
+
 
     <div id="errorModal"
         class="fixed inset-0 z-[100] hidden items-center justify-center bg-slate-950/40 p-4 backdrop-blur-sm"

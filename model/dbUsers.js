@@ -39,7 +39,7 @@ module.exports.getAdminById = async function(id) {
  * @param {string} passwordHash 
  * @returns 
  */
-module.exports.createUser = async function(username, email, passwordHash) {a
+module.exports.createUser = async function(username, email, passwordHash) {
     const insertQuery = `INSERT INTO users (username, email, password_hash)
             VALUES (?, ?, ?)`;
     const [result] = await client.query(insertQuery, [username, email, passwordHash]);
@@ -53,7 +53,6 @@ module.exports.createUser = async function(username, email, passwordHash) {a
     const [rows] = await client.query(selectQuery, [result.insertId]);
     return rows[0];
 };
-
 
 /**
  * Update the failed attempts for a user.
@@ -167,7 +166,8 @@ module.exports.verifyUser = async function(token) {
         const insertQuery = `INSERT INTO users (username, email, password_hash)
                 VALUES (?, ?, ?)`;
         const [result] = await connection.query(insertQuery, [user.username, user.email, user.password_hash]);
-        await connection.query('INSERT INTO token_use (user_id, tokens_used) VALUES (?, 0)', [result.insertId]);
+        await connection.query('INSERT INTO token_use (user_id, tokens_used, month_usage) VALUES (?, 0, 0)', [result.insertId]);
+        await connection.query('INSERT INTO subscription (user_id, plan_name, start_date, end_date) VALUES (?, "free", NOW(), NOW() + INTERVAL 30 DAY)', [result.insertId]);
         await connection.query('DELETE FROM unverified_users WHERE id = ?', [user.id]);
 
         await connection.commit();
@@ -189,4 +189,13 @@ module.exports.verifyUser = async function(token) {
 module.exports.cleanUpOldUnverifiedUsers = async function() {
     const query = 'DELETE FROM unverified_users WHERE expires_at < NOW()';
     await client.query(query);
+}
+
+/**
+ * Delete a user by their ID.
+ * @param {*} id - The ID of the user to delete.
+ */
+module.exports.deleteUserById = async function(id) {
+    const query = 'DELETE FROM users WHERE id = ?';
+    await client.query(query, [id]);
 }

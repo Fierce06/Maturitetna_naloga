@@ -1,5 +1,5 @@
 
-const { Resend } = require('resend');
+// const { Resend } = require('resend');
 
 const emailMode = process.env.EMAIL_MODE || 'disabled';
 

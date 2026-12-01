@@ -4,12 +4,12 @@ const users = require('../model/dbUsers');
 /**
  * Resets the monthly usage for all users. This function should be called at the start of a new month.
  */
-function resetMonthlyUsage() {
+async function resetMonthlyUsage() {
     try {
         const date = new Date();
 
         if (date.getDate() === 1) {
-            aiUsage.resetMonthlyUsage();
+            await aiUsage.resetMonthlyUsage();
         }
     } catch (error) {
         console.error('Error resetting monthly usage:', error);
@@ -19,9 +19,9 @@ function resetMonthlyUsage() {
 /**
  * Cleans up old unverified users whose verification tokens have expired.
  */
-function cleanUpOldUnverifiedUsers() {
+async function cleanUpOldUnverifiedUsers() {
     try {
-        users.cleanUpOldUnverifiedUsers();
+        await users.cleanUpOldUnverifiedUsers();
     } catch (error) {
         console.error('Error cleaning up old unverified users:', error);
     }

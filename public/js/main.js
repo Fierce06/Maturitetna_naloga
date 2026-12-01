@@ -4,9 +4,9 @@ function allSubjects() {
         url: '/api/subjects/',
         method: 'GET',
 
-        success: function (odgovor) {
-            if (odgovor.success == false) {
-                showErrorModal(odgovor.error || 'An unexpected error occurred while fetching subjects.');
+        success: function (data) {
+            if (data.success == false) {
+                showErrorModal(data.error || 'An unexpected error occurred while fetching subjects.');
                 return;
             }
 
@@ -14,8 +14,26 @@ function allSubjects() {
             const subjectList = $('#subjectList');
             subjectList.empty();
 
+            const subjects = Array.isArray(data.subjects) ? data.subjects : [];
+            if (subjects.length === 0) {
+                subjectList.html(`
+                        <div class="rounded-xl border border-dashed border-slate-300
+                                    bg-slate-50 p-10 text-center">
+                            <p class="font-medium text-slate-700">
+                                You don't have any subjects yet.
+                            </p>
+                            <a href="/subjects"
+                            class="mt-3 inline-block text-sm font-medium text-blue-600">
+                                Add a subject.
+                            </a>
+                        </div>
+                    `);
+                return;
+            }
+
             const maxSubjectsToShow = 6; // Limit the number of subjects to show
-            const subjectsToShow = odgovor.subjects.slice(0, maxSubjectsToShow);
+            const subjectsToShow = subjects.slice(0, maxSubjectsToShow);
+
 
             // Loop through each subject and create a list item for it
             subjectsToShow.forEach(subject => {
@@ -93,11 +111,11 @@ function allQuizzes() {
                         <div class="rounded-xl border border-dashed border-slate-300
                                     bg-slate-50 p-10 text-center">
                             <p class="font-medium text-slate-700">
-                                Nimaš še nobenega predmeta.
+                                You don't have any subjects yet.
                             </p>
                             <a href="/subjects"
                             class="mt-3 inline-block text-sm font-medium text-blue-600">
-                                Dodaj prvi predmet
+                                Add a subject.
                             </a>
                         </div>
                     `;
@@ -156,6 +174,63 @@ function allQuizzes() {
     });
 }
 
+function allFriends() {
+    $.ajax({
+        url: '/api/friends/all-friends',
+        method: 'GET',
+        success: function (data) {
+            if (!data.success) {
+                showErrorModal(data.error || 'Error occurred while fetching friends.');
+                return;
+            }
+
+            const friendsList = document.getElementById('friendsList');
+            const maxFriendsToShow = 6; // Limit the number of friends to show
+            const friendsToShow = data.friends.slice(0, maxFriendsToShow);
+
+            // If there are no friends, display a message
+            if (!data.friends || data.friends.length === 0) {
+                friendsList.innerHTML = `
+                        <div class="rounded-xl border border-dashed border-slate-300
+                                    bg-slate-50 p-10 text-center">
+                            <p class="font-medium text-slate-700">
+                                You don't have any friends yet.
+                            </p>
+                            <a href="/friends"  
+                            class="mt-3 inline-block text-sm font-medium text-blue-600">
+                                Add a friend.
+                            </a>
+                        </div>
+                    `;
+                return;
+            }
+
+            // If there are friends, display them
+            friendsList.innerHTML = `
+                ${friendsToShow.map(friend => `
+                    <article data-user-id="${friend.id}" class="rounded-2xl border border-slate-200 bg-white p-4">
+                            <div class="flex items-center gap-3 justify-between">
+                                <div class="flex items-center gap-3">
+                                    <img
+                                        src="/api/profile-photo/image/${encodeURIComponent(friend.id)}"
+                                        alt="${friend.username}'s profile photo"
+                                        class="h-12 w-12 rounded-full object-cover"
+                                        onerror="this.onerror=null; this.src='/assets/background.jpg';"
+                                    />
+                                    <div class="min-w-0">
+                                        <h3 class="truncate font-semibold text-slate-900">${friend.username}</h3>
+                                        <p class="text-sm text-slate-500" data-presence-status>Friends since ${new Date(friend.created_at).toLocaleDateString()}</p>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </article>
+                `).join("")}
+            `;
+        }
+    });
+}
+
 // Fetch all quizzes from the API
 function getAllQuizzes(success) {
     $.ajax({
@@ -188,6 +263,7 @@ function redirectToQuiz(card) {
 $(document).ready(function () {
     allSubjects();
     allQuizzes();
+    allFriends();
 
     studySubjectsList.addEventListener("click", function (event) {
         const card = event.target.closest("[data-open-exam]");

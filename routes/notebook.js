@@ -26,6 +26,10 @@ router.get('/', requireAuth, async (req, res) => {
     }
 });
 
+/**
+ * Get all note connections for the authenticated user.
+ * @returns { success: boolean, data: Array } - List of note connections for the user.
+ */
 router.get('/connections', requireAuth, async (req, res) => {
     const user_id = req.session.userId;
 

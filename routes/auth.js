@@ -94,13 +94,21 @@ router.get('/tokens', requireAuth, async (req, res) => {
  * Register a new user.
  * @route POST /register
  * @param {string} username - The username of the new user.
+ * @param {string} email - The email of the new user.
+ * @param {string} password - The password of the new user.
+ * @param {string} passwordConfirm - The confirmation of the new user's password.
+ * @param {boolean} terms - Whether the user has agreed to the terms and conditions.
+ * @returns {object} - JSON object indicating success or failure.
  */
 router.post('/register', async (req, res) => {
-    const { username, email, password, passwordConfirm } = req.body;
-    console.log('Creating user:', username, email); 
+    const { username, email, password, passwordConfirm, terms } = req.body;
 
     if (!username || !email || !password || !passwordConfirm) {
         return res.status(400).json({ success: false, error: 'Missing required fields' });
+    }
+
+    if (!terms) {
+        return res.status(400).json({ success: false, error: 'You must agree to the terms and conditions' });
     }
 
     const allowedEmailDomains = ['gmail.com', 'outlook.com', 'yahoo.com'];
@@ -331,6 +339,47 @@ router.patch('/update-username', requireAuth, async (req, res) => {
         }
         console.error(err);
         return res.status(500).json({ success: false, error: 'Error updating username' });
+    }
+});
+
+/**
+ * Delete the account of the currently logged-in user.
+ * @route DELETE /delete-account
+ * @returns {object} - JSON object indicating success or failure.
+ */
+router.delete('/delete-account', requireAuth, async (req, res) => {
+    const userId = req.session.userId;
+    const { password } = req.body;
+
+    if (!password) {
+        return res.status(400).json({ success: false, error: 'Missing required fields' });
+    }
+
+    try {
+        const user = await dbUsers.getAdminById(userId);
+
+        if (!user) {
+            return res.status(404).json({ success: false, error: 'User not found' });
+        }
+
+        const passwordResult = await verifyPassword(password, user.password_hash);
+        const ok = passwordResult.ok;
+
+        if (ok === false) {
+            return res.status(400).json({ success: false, error: 'Password is not correct' });
+        }
+
+        await dbUsers.deleteUserById(userId);
+        req.session.destroy(err => {
+            if (err) {
+                console.error(err);
+                return res.status(500).json({ success: false, error: 'Error during account deletion' });
+            }
+            return res.json({ success: true });
+        });
+    } catch (err) {
+        console.error(err);
+        return res.status(500).json({ success: false, error: 'Error during account deletion' });
     }
 });
 

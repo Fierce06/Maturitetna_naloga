@@ -33,7 +33,6 @@ router.get('/subjectIds', requireAuth, async (req, res) => {
     }
 });
 
-
 /**
  * Get a specific subject by ID for the authenticated user.
  * @param { string } id - The ID of the subject to retrieve.
@@ -84,6 +83,15 @@ router.post('/', requireAuth, async (req, res) => {
     }
 });
 
+/**
+ * Update an existing subject for the authenticated user.
+ * @param { string } id - The ID of the subject to update.
+ * @param { string } name - The new name of the subject.
+ * @param { string } description - The new description of the subject.
+ * @param { string } color - The new color of the subject.
+ * @param { string } icon - The new icon of the subject.
+ * @returns { success: boolean, updatedSubject: Object } - A success flag and the updated subject object.
+ */
 router.patch('/:id', requireAuth, async (req, res) => {
     const { name, description, color, icon } = req.body;
     const user_id = req.session.userId; 

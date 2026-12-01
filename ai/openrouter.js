@@ -31,40 +31,40 @@ async function generateQuiz({ topic, difficulty = "medium", questionCount = 10, 
                     {
                         role: "system",
                         content: `
-You are an educational quiz generator.
+                            You are an educational quiz generator.
 
-Generate quizzes based on the provided topic.
+                            Generate quizzes based on the provided topic.
 
-Return ONLY valid JSON using this structure:
-{
-    "title": "Quiz title",
-    "questions": [
-        {
-            "question": "Question text",
-            "options": [
-                "Option A",
-                "Option B",
-                "Option C",
-                "Option D"
-            ],
-            "correctAnswer": 0,
-            "explanation": "Explanation of the correct answer"
-        }
-    ]
-}
+                            Return ONLY valid JSON using this structure:
+                            {
+                                "title": "Quiz title",
+                                "questions": [
+                                    {
+                                        "question": "Question text",
+                                        "options": [
+                                            "Option A",
+                                            "Option B",
+                                            "Option C",
+                                            "Option D"
+                                        ],
+                                        "correctAnswer": "A",
+                                        "explanation": "Explanation of the correct answer"
+                                    }
+                                ]
+                            }
 
-The correctAnswer must be the zero-based index
-of the correct option.
+                            The correctAnswer must be the zero-based index
+                            of the correct option.
 
-Generate exactly the requested number of questions.
+                            Generate exactly the requested number of questions.
                         `.trim(),
                     },
                     {
                         role: "user",
                         content: `
-Topic: ${topic}
-Difficulty: ${difficulty}
-Number of questions: ${questionCount}
+                            Topic: ${topic}
+                            Difficulty: ${difficulty}
+                            Number of questions: ${questionCount}
                         `.trim(),
                     },
                 ],
@@ -82,14 +82,6 @@ Number of questions: ${questionCount}
     console.dir(data.choices[0].message, { depth: null });
 
     const usage = data.usage;
-
-    console.log("========== QUIZ TOKEN USAGE ==========");
-    console.log("Model:", data.model);
-    console.log("Prompt tokens:", usage?.prompt_tokens);
-    console.log("Completion tokens:", usage?.completion_tokens);
-    console.log("Total tokens:", usage?.total_tokens);
-    console.log("Cost (USD):", usage?.cost);
-    console.log("======================================");
 
     await dbUsers.updateTokenUse(usage?.total_tokens || 0, userId);
 
@@ -131,33 +123,33 @@ async function generateNoteConnections({ noteContent, userId, noteDescriptions =
                     {
                         role: "system",
                         content: `
-You are an educational note connection generator.
+                            You are an educational note connection generator.
 
-Given the content of a note and a list of existing note IDs, identify the IDs that are most relevant to the note.
+                            Given the content of a note and a list of existing note IDs, identify the IDs that are most relevant to the note.
 
-Return only valid JSON using this exact structure:
-{
-  "ids": "3,5,6",
-  "short_description": "A brief description of the connection"
-}
+                            Return only valid JSON using this exact structure:
+                            {
+                            "ids": "3,5,6",
+                            "short_description": "A brief description of the connection"
+                            }
 
-Rules:
-- "ids" must be a comma-separated string of existing note IDs.
-- Do not use spaces after commas.
-- Do not add note titles or other text.
-- Do not invent IDs that are not in the provided existing note ID list.
-- Return an empty string if no note is relevant.
-- Prefer the most relevant notes and return at most 10 IDs.
-- Short_description should be a concise summary of the current note's content.
+                            Rules:
+                            - "ids" must be a comma-separated string of existing note IDs.
+                            - Do not use spaces after commas.
+                            - Do not add note titles or other text.
+                            - Do not invent IDs that are not in the provided existing note ID list.
+                            - Return an empty string if no note is relevant.
+                            - Prefer the most relevant notes and return at most 10 IDs.
+                            - Short_description should be a concise summary of the current note's content.
                         `.trim(),
                     },
                     {
                         role: "user",
                         content: `
-Existing notes JSON:
-${existingNotesJson}
-Note content:
-${noteContent}
+                            Existing notes JSON:
+                            ${existingNotesJson}
+                            Note content:
+                            ${noteContent}
                         `.trim(),
                     },
                 ],

@@ -27,7 +27,8 @@ $(document).ready(function () {
             username: $(this).find('[name=username]').val(),
             email: $(this).find('[name=email]').val(),
             password: password,
-            passwordConfirm: passwordConfirm
+            passwordConfirm: passwordConfirm,
+            terms: $(this).find('[name=terms]').is(':checked')
         };
 
         $.ajax({

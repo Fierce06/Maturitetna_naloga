@@ -1,5 +1,10 @@
 const client = require('./db');
 
+/**
+ * Get a quiz by its ID.
+ * @param {*} quiz_id 
+ * @returns 
+ */
 module.exports.getQuizById = async function(quiz_id) {
     const query = 'SELECT * FROM quizzes WHERE id = ?';
     const [rows] = await client.query(query, [quiz_id]);
@@ -253,6 +258,11 @@ module.exports.getChallangerQuizQuestions = async function(battle_id) {
     return rows;
 }
 
+/**
+ * Get the history of battles for a specific user.
+ * @param {*} user_id 
+ * @returns 
+ */
 module.exports.getUserHistoryOfBattles = async function(user_id) {
     const query = `SELECT qb.*, u.username AS challenger_username, u2.username AS opponent_username, qt.title AS quiz_title
                    FROM quiz_battles qb
