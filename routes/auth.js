@@ -3,6 +3,7 @@ const router = express.Router();
 const dbUsers = require('../model/dbUsers');
 const bcrypt = require('bcrypt');
 const requireAuth = require('../middleware/requireAuth');
+const emailServices = require('../services/emailServices');
 
 const DUMMY_BCRYPT_HASH = bcrypt.hashSync('dummy', 10);
 
@@ -87,6 +88,47 @@ router.get('/tokens', requireAuth, async (req, res) => {
     } catch (err) {
         console.error(err);
         return res.status(500).json({ success: false, error: 'Error updating token use' });
+    }
+});
+
+/**
+ * Reset the password for a user using a token.
+ * @route POST /reset-password
+ * @param {string} token - The token used to reset the user's password.
+ * @param {string} newPassword - The new password for the user.
+ * @param {string} confirmPassword - The confirmation of the new password.
+ * @returns {object} - JSON object indicating success or failure.
+ */
+router.post('/reset-password', async (req, res) => {
+    const { token, newPassword, confirmPassword } = req.body;
+
+    if (!token || !newPassword || !confirmPassword) {
+        return res.status(400).json({ success: false, error: 'Missing required fields' });
+    }
+
+    if (newPassword !== confirmPassword) {
+        return res.status(400).json({ success: false, error: 'Passwords do not match' });
+    }
+
+    if (newPassword.length < 10) {
+        return res.status(400).json({ success: false, error: 'Password must be at least 10 characters long!' });
+    }
+
+    try {
+        const user = await dbUsers.getPasswordResetToken(token);
+
+        if (!user) {
+            return res.status(400).json({ success: false, error: 'Invalid or expired token' });
+        }
+
+        const passwordHash = await hashPassword(newPassword);
+        await dbUsers.updateAdminPassword(passwordHash, user.id);
+        await dbUsers.removePasswordResetToken(token);
+
+        return res.json({ success: true, message: 'Password reset successfully' });
+    } catch (err) {
+        console.error(err);
+        return res.status(500).json({ success: false, error: 'Error resetting password' });
     }
 });
 
@@ -314,6 +356,39 @@ router.post('/logout', (req, res) => {
         res.clearCookie('connect.sid');
         return res.json({ success: true });
     });
+});
+
+/**
+ * Request a password reset for a user.
+ * @route POST /request-password-reset
+ * @param {string} email - The email of the user requesting a password reset.
+ * @returns {object} - JSON object indicating success or failure.
+ */
+router.post('/request-password-reset', async (req, res) => {
+    const { username } = req.body;
+
+    if (!username) {
+        return res.status(400).json({ success: false, error: 'Missing required fields' });
+    }
+
+    try {
+        const user = await dbUsers.getAdminByUsername(username);
+
+        if (!user) {
+            return res.status(404).json({ success: false, error: 'User not found' });
+        }
+
+        const token = bcrypt.hashSync((process.env.APP_SECRET || '') + user.username + user.email + Date.now(), 10);
+
+        const result = await dbUsers.createPasswordResetToken(user.id, user.email, token);
+
+        await emailServices.resetPasswordEmail(user.email, token);
+
+        return res.json({ success: true });
+    } catch (err) {
+        console.error(err);
+        return res.status(500).json({ success: false, error: 'Error creating password reset token or sending email' });
+    }
 });
 
 /**

@@ -7,6 +7,7 @@ const users = require('../model/dbUsers');
 async function resetMonthlyUsage() {
     try {
         const date = new Date();
+        console.log(`Checking if it's the first day of the month: ${date.getDate()}`);
 
         if (date.getDate() === 1) {
             await aiUsage.resetMonthlyUsage();
@@ -27,7 +28,19 @@ async function cleanUpOldUnverifiedUsers() {
     }
 }
 
+/**
+ * Cleans up expired reset password tokens from the database. This function should be called periodically to ensure that old tokens are removed.
+ */
+async function cleanResetPasswordTokens() {
+    try {
+        await users.cleanResetPasswordTokens();
+    } catch (error) {
+        console.error('Error cleaning up reset password tokens:', error);       
+    }
+}
+
 module.exports = {
     resetMonthlyUsage,
-    cleanUpOldUnverifiedUsers   
+    cleanUpOldUnverifiedUsers,
+    cleanResetPasswordTokens 
 }

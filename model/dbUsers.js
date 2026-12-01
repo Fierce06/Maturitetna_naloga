@@ -199,3 +199,43 @@ module.exports.deleteUserById = async function(id) {
     const query = 'DELETE FROM users WHERE id = ?';
     await client.query(query, [id]);
 }
+
+/**
+ * Create a password reset token for a user.
+ * @param {*} userId 
+ * @param {*} email 
+ * @param {*} token 
+ */
+module.exports.createPasswordResetToken = async function(userId, email, token) {
+    const insertQuery = `INSERT INTO reset_password_tokens (user_id, email, token, expires_at)
+            VALUES (?, ?, ?, DATE_ADD(NOW(), INTERVAL 1 HOUR))`;
+    await client.query(insertQuery, [userId, email, token]);
+}
+
+/**
+ * Get a password reset token by its value.
+ * @param {*} token 
+ * @returns 
+ */
+module.exports.getPasswordResetToken = async function(token) {
+    const query = 'SELECT * FROM reset_password_tokens WHERE token = ? AND expires_at > NOW() LIMIT 1';
+    const [rows] = await client.query(query, [token]);
+    return rows[0];
+}
+
+/**
+ * Remove a password reset token.
+ * @param {*} token 
+ */
+module.exports.removePasswordResetToken = async function(token) {
+    const query = 'DELETE FROM reset_password_tokens WHERE token = ?';
+    await client.query(query, [token]);
+}
+
+/**
+ * Clean up expired reset password tokens from the database. This function should be called periodically to ensure that old tokens are removed.
+ */
+module.exports.cleanResetPasswordTokens = async function() {
+    const query = 'DELETE FROM reset_password_tokens WHERE expires_at < NOW()';
+    await client.query(query);
+}

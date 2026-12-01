@@ -447,6 +447,24 @@ CREATE TABLE quiz_battles (
 );
 
 -- =====================================================
+-- RESET PASSWORD TOKENS
+-- =====================================================
+
+CREATE TABLE reset_password_tokens (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT UNSIGNED NOT NULL,
+    email VARCHAR(255) NOT NULL,
+    token VARCHAR(255) NOT NULL UNIQUE,
+    expires_at DATETIME NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_reset_password_tokens_user
+        FOREIGN KEY (user_id)
+        REFERENCES users(id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+) ENGINE=InnoDB;
+
+-- =====================================================
 -- ADDITIONAL INDEXES
 -- =====================================================
 

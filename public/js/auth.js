@@ -15,6 +15,32 @@ function logout() {
     });
 }
 
+function resetPassword() {
+    $.ajax({
+        url: '/api/auth/request-password-reset',
+        method: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify({ username: $('#username').val() }),
+        success: function (response) {
+            if (!response.success) {
+                $('#admin-error').text(`${response.error}`);
+                $('#admin-success').hide();
+                $('#admin-error').show();
+                return;
+            }
+
+            $('#admin-success').text('Password reset request sent! Please check your email.');
+            $('#admin-success').show();
+        },
+        error: function (xhr) {
+            const msg = xhr.responseJSON?.error || `Error: ${xhr.status} ${xhr.statusText}`;
+            $('#admin-error').text(`${msg}`);
+            $('.admin-success').hide();
+            $('#admin-error').show();
+        }
+    });
+}
+
 $(document).ready(function () {
 
     $('#register').on('submit', function (e) {

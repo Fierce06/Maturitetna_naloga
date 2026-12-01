@@ -7,7 +7,7 @@ const path = require('path');
 
 const requireAuth = require('./middleware/requireAuth');
 
-// const rateLimit = require('express-rate-limit');
+const rateLimit = require('express-rate-limit');
 
 const app = express();
 const PORT = 3200;
@@ -53,42 +53,49 @@ global.onlineUsers = onlineUsers;
 
 
 // Login rate limiter
-// const loginLimiter = rateLimit({
-//     windowMs: 15 * 60 * 1000,
-//     limit: 10,
-//     message: {
-//         error: 'Too many login attempts. Try again later.'
-//     }
-// });
-// app.use('/api/auth/login', loginLimiter);
+const loginLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 5,
+    message: {
+        error: 'Too many login attempts. Try again later.'
+    }
+});
+app.use('/api/auth/login', loginLimiter);
 
+// Registration rate limiter
+const registerLimiter = rateLimit({
+    windowMs: 60 * 60 * 1000,
+    limit: 2,
+    message: { error: 'Too many registration attempts.' }
+});
+app.use('/api/auth/register', registerLimiter);
 
-// // Registration rate limiter
-// const registerLimiter = rateLimit({
-//     windowMs: 60 * 60 * 1000,
-//     limit: 5,
-//     message: { error: 'Too many registration attempts.' }
-// });
-// app.use('/api/auth/register', registerLimiter);
+const resetPasswordLimiter = rateLimit({
+    windowMs: 24 * 60 * 60 * 1000, // 24 hours
+    limit: 1,
+    message: { error: 'Too many password reset requests. Please try again later.' }
+});
+app.use('/api/auth/request-password-reset', resetPasswordLimiter);
 
 // Midnight proccesses
-// const cron = require('node-cron');
-// const midnight = require('./server/midnight');
+const cron = require('node-cron');
+const midnight = require('./server/midnight');
 
-// cron.schedule('0 0 * * *', async () => {
-//     console.log('Running midnight process...');
+cron.schedule('0 0 * * *', async () => {
+    console.log('Running midnight process...');
 
-//     try {
-//         await midnight.resetMonthlyUsage();
-//         await midnight.cleanUpOldUnverifiedUsers();
+    try {
+        await midnight.resetMonthlyUsage();
+        await midnight.cleanUpOldUnverifiedUsers();
+        await midnight.cleanResetPasswordTokens();
 
-//         console.log('Midnight process completed.');
-//     } catch (error) {
-//         console.error('Midnight process failed:', error);
-//     }
-// }, {
-//     timezone: 'Europe/Ljubljana'
-// });
+        console.log('Midnight process completed.');
+    } catch (error) {
+        console.error('Midnight process failed:', error);
+    }
+}, {
+    timezone: 'Europe/Ljubljana'
+});
 
 
 app.get('/index.html', (req, res) => {
@@ -155,6 +162,10 @@ app.get('/verify-email', (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'verification.html'));
 });
 
+app.get('/reset-password', (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'reset_password.html'));
+});
+
 // API for authentication, subjects, exams, notebook, profile photo, quizzes, friends, and battles
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/subjects', require('./routes/subjects'));
@@ -170,6 +181,6 @@ app.use("/legal", express.static(
 ));
 
 app.listen(PORT, () => {
-    console.log(`Strežnik teče na http://localhost:${PORT}`);
+    console.log(`Server is running on http://localhost:${PORT}`);
 });
 
