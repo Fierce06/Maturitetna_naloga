@@ -7,7 +7,7 @@ const path = require('path');
 
 const requireAuth = require('./middleware/requireAuth');
 
-const rateLimit = require('express-rate-limit');
+// const rateLimit = require('express-rate-limit');
 
 const app = express();
 const PORT = 3200;
@@ -52,43 +52,43 @@ global.onlineUsers = onlineUsers;
 
 
 
-// Login rate limiter
-const loginLimiter = rateLimit({
-    windowMs: 15 * 60 * 1000,
-    limit: 10,
-    message: {
-        error: 'Too many login attempts. Try again later.'
-    }
-});
-app.use('/api/auth/login', loginLimiter);
+// // Login rate limiter
+// const loginLimiter = rateLimit({
+//     windowMs: 15 * 60 * 1000,
+//     limit: 10,
+//     message: {
+//         error: 'Too many login attempts. Try again later.'
+//     }
+// });
+// app.use('/api/auth/login', loginLimiter);
 
 
-// Registration rate limiter
-const registerLimiter = rateLimit({
-    windowMs: 60 * 60 * 1000,
-    limit: 5,
-    message: { error: 'Too many registration attempts.' }
-});
-app.use('/api/auth/register', registerLimiter);
+// // Registration rate limiter
+// const registerLimiter = rateLimit({
+//     windowMs: 60 * 60 * 1000,
+//     limit: 5,
+//     message: { error: 'Too many registration attempts.' }
+// });
+// app.use('/api/auth/register', registerLimiter);
 
-// Midnight proccesses
-const cron = require('node-cron');
-const midnight = require('./server/midnight');
+// // Midnight proccesses
+// const cron = require('node-cron');
+// const midnight = require('./server/midnight');
 
-cron.schedule('0 0 * * *', async () => {
-    console.log('Running midnight process...');
+// cron.schedule('0 0 * * *', async () => {
+//     console.log('Running midnight process...');
 
-    try {
-        await midnight.resetMonthlyUsage();
-        await midnight.cleanUpOldUnverifiedUsers();
+//     try {
+//         await midnight.resetMonthlyUsage();
+//         await midnight.cleanUpOldUnverifiedUsers();
 
-        console.log('Midnight process completed.');
-    } catch (error) {
-        console.error('Midnight process failed:', error);
-    }
-}, {
-    timezone: 'Europe/Ljubljana'
-});
+//         console.log('Midnight process completed.');
+//     } catch (error) {
+//         console.error('Midnight process failed:', error);
+//     }
+// }, {
+//     timezone: 'Europe/Ljubljana'
+// });
 
 
 app.get('/index.html', (req, res) => {

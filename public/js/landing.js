@@ -1,8 +1,9 @@
-/*
-    StudyGraph - javna predstavitvena stran.
 
-    Ta datoteka upravlja samo mobilni meni in prikaz funkcij.
-    Prijavo ter registracijo se vedno obdeluje obstojeci auth.js.
+/*
+    StudyGraph - public landing page.
+
+    This file only manages the mobile menu and feature display.
+    Login and registration are always handled by the existing auth.js.
 */
 
 document.addEventListener('DOMContentLoaded', function () {
@@ -11,7 +12,7 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 
 
-// Odpiranje in zapiranje navigacije na telefonu.
+// Opening and closing the mobile navigation menu.
 function pripraviMobilniMeni() {
     const gumb = document.getElementById('mobileMenuButton');
     const meni = document.getElementById('mobileMenu');
@@ -58,7 +59,7 @@ function pripraviMobilniMeni() {
 }
 
 
-// Primeri vsebine treh obstojecih modulov.
+// Example content for the three existing modules.
 function pridobiPrimerFunkcije(ime) {
     if (ime === 'knowledge') {
         return {
@@ -118,7 +119,7 @@ function pridobiPrimerFunkcije(ime) {
 }
 
 
-// Ob kliku na zavihek prikazemo vzorcni zaslon izbranega modula.
+// Display the sample screen of the selected module when a tab is clicked.
 function pripraviPrikazFunkcij() {
     const zavihki = Array.from(document.querySelectorAll('.showcase-tab'));
     const okvir = document.getElementById('feature-panel');
@@ -149,7 +150,7 @@ function pripraviPrikazFunkcij() {
             prikaziFunkcijo(gumb);
         });
 
-        // Tudi s tipkovnico lahko premikamo izbrane zavihke.
+        // The selected tabs can also be navigated using the keyboard.
         gumb.addEventListener('keydown', function (dogodek) {
             let naslednjiIndeks = indeks;
 

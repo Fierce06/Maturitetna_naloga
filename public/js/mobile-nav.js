@@ -1,12 +1,12 @@
 
 /*
-    StudyGraph - Mobilna navigacija
+    StudyGraph - Mobile navigation
 
-    Na telefonih prikazujemo:
-    Home, Notebook, More in Profile.
+    On phones, we display:
+    Home, Notebook, More and Profile.
 
-    Na vecjih zaslonih ostane obstojeca
-    navigacija nespremenjena.
+    On larger screens, the existing
+    navigation remains unchanged.
 */
 
 if (document.body) {
@@ -19,7 +19,7 @@ if (document.body) {
 }
 
 
-// Ustvarimo spodnjo navigacijo.
+// Create the bottom navigation.
 function pripraviMobilnoNavigacijo() {
 
     const pot = window.location.pathname;
@@ -42,7 +42,7 @@ function pripraviMobilnoNavigacijo() {
         !naNastavitvah;
 
 
-    // Povezave v razsirjenem meniju.
+    // Links in the expanded menu.
     const povezave = [
         {
             naslov: 'My Subjects',
@@ -82,7 +82,7 @@ function pripraviMobilnoNavigacijo() {
     ];
 
 
-    // Preverimo obstoj glavne postavitve.
+    // Check whether the main layout exists.
     const glavniOkvir = document.body.querySelector(
         ':scope > div:first-of-type'
     );
@@ -103,7 +103,7 @@ function pripraviMobilnoNavigacijo() {
     );
 
 
-    // Spodnja navigacija.
+    // Bottom navigation.
     const spodnjaNavigacija = document.createElement('nav');
 
     spodnjaNavigacija.className = 'sg-mobile-bottom-nav';
@@ -166,7 +166,7 @@ function pripraviMobilnoNavigacijo() {
     `;
 
 
-    // Temno ozadje ob odprtem meniju.
+    // Dark backdrop displayed when the menu is open.
     const ozadje = document.createElement('div');
 
     ozadje.className = 'sg-mobile-menu-backdrop';
@@ -177,7 +177,7 @@ function pripraviMobilnoNavigacijo() {
     );
 
 
-    // Razsirjeni meni.
+    // Expanded menu.
     const meni = document.createElement('section');
 
     meni.className = 'sg-mobile-more-menu';
@@ -216,23 +216,23 @@ function pripraviMobilnoNavigacijo() {
     `;
 
 
-    // Elemente dodamo na stran.
+    // Add the elements to the page.
     document.body.appendChild(ozadje);
     document.body.appendChild(meni);
     document.body.appendChild(spodnjaNavigacija);
 
 
-    // Na strani Settings dodamo mobilno kartico.
+    // Add the mobile card on the Settings page.
     if (naNastavitvah) {
         pripraviNastavitveProfilneSlike();
     }
 
 
-    // Sinhroniziramo fotografijo v navigaciji.
+    // Synchronize the profile photo in the navigation.
     poveziMobilnoProfilnoSliko();
 
 
-    // Gumb za odjavo.
+    // Logout button.
     const odjava = document.createElement('button');
 
     odjava.type = 'button';
@@ -283,7 +283,7 @@ function pripraviMobilnoNavigacijo() {
     let prejsnjiFokus = null;
 
 
-    // Povezave razdelimo po skupinah.
+    // Divide the links into groups.
     ['Learning', 'Planning', 'Account'].forEach(
         function (skupina) {
 
@@ -352,7 +352,7 @@ function pripraviMobilnoNavigacijo() {
     );
 
 
-    // Odpremo razsirjeni meni.
+    // Open the expanded menu.
     function odpriMeni() {
 
         prejsnjiFokus = document.activeElement;
@@ -369,7 +369,7 @@ function pripraviMobilnoNavigacijo() {
     }
 
 
-    // Zapremo razsirjeni meni.
+    // Close the expanded menu.
     function zapriMeni() {
 
         if (!document.body.classList.contains(
@@ -396,7 +396,7 @@ function pripraviMobilnoNavigacijo() {
     }
 
 
-    // Odjava iz aplikacije.
+    // Log out of the application.
     odjava.addEventListener('click', async function () {
 
         odjava.disabled = true;
@@ -436,7 +436,7 @@ function pripraviMobilnoNavigacijo() {
     });
 
 
-    // Gumb More odpira in zapira meni.
+    // The More button opens and closes the menu.
     gumbVec.addEventListener('click', function () {
 
         if (document.body.classList.contains(
@@ -453,8 +453,8 @@ function pripraviMobilnoNavigacijo() {
     ozadje.addEventListener('click', zapriMeni);
 
 
-    // Tipka Escape zapre meni.
-    // Tipka Tab ostane znotraj menija.
+    // The Escape key closes the menu.
+    // The Tab key keeps focus within the menu.
     document.addEventListener('keydown', function (dogodek) {
 
         if (!document.body.classList.contains(
@@ -502,7 +502,7 @@ function pripraviMobilnoNavigacijo() {
     });
 
 
-    // Ob prehodu na vecji zaslon zapremo meni.
+    // Close the menu when switching to a larger screen.
     const mobilniZaslon = window.matchMedia(
         '(max-width: 767px)'
     );
@@ -519,7 +519,7 @@ function pripraviMobilnoNavigacijo() {
 }
 
 
-// Ustvarimo mobilni razdelek za profil v Settings.
+// Create the mobile profile section in Settings.
 function pripraviNastavitveProfilneSlike() {
 
     const glavniDel = document.querySelector('main');
@@ -546,7 +546,7 @@ function pripraviNastavitveProfilneSlike() {
     );
 
 
-    // Kartica je vidna samo na telefonu.
+    // The card is visible only on phones.
     const slog = document.createElement('style');
 
     slog.textContent = `
@@ -564,7 +564,7 @@ function pripraviNastavitveProfilneSlike() {
     document.head.appendChild(slog);
 
 
-    // Videz kartice za profilno fotografijo.
+    // Appearance of the profile photo card.
     razdelek.innerHTML = `
         <div class="mb-5 flex items-center gap-3">
 
@@ -644,7 +644,7 @@ function pripraviNastavitveProfilneSlike() {
     `;
 
 
-    // Novo kartico dodamo pred ostale nastavitve.
+    // Add the new card before the other settings.
     const obvestilo = glavniDel.querySelector('#notice');
 
     if (obvestilo) {
@@ -657,7 +657,7 @@ function pripraviNastavitveProfilneSlike() {
     }
 
 
-    // Uporabimo obstojeci modal iz user.js.
+    // Use the existing modal from user.js.
     document.addEventListener(
         'DOMContentLoaded',
         function () {
@@ -685,7 +685,7 @@ function pripraviNastavitveProfilneSlike() {
 }
 
 
-// Posodobimo profilno fotografijo na telefonu.
+// Update the profile photo on mobile.
 function poveziMobilnoProfilnoSliko() {
 
     const slikaVMeniju = document.querySelector(
@@ -701,7 +701,7 @@ function poveziMobilnoProfilnoSliko() {
     );
 
 
-    // Posodobimo obe mobilni fotografiji.
+    // Update both mobile profile photos.
     function posodobiSlike(naslovSlike) {
 
         if (!naslovSlike) {
@@ -723,8 +723,8 @@ function poveziMobilnoProfilnoSliko() {
         posodobiSlike(glavnaSlika.src);
 
 
-        // Ko user.js spremeni fotografijo,
-        // posodobimo tudi mobilne prikaze.
+        // When user.js changes the photo,
+        // also update the mobile views.
         const opazovalec = new MutationObserver(
             function () {
 
@@ -741,7 +741,7 @@ function poveziMobilnoProfilnoSliko() {
     }
 
 
-    // Samostojne strani lahko nimajo stranske navigacije.
+    // Standalone pages may not have a sidebar navigation.
     fetch('/api/profile-photo/status')
 
         .then(function (odgovor) {
