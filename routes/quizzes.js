@@ -178,6 +178,9 @@ router.post('/', requireAuth, async (req, res) => {
 
         // Save each question of the quiz to the database
         for (const question of newQuestions.questions) {
+            if (question.correctAnswer === 0 || question.correctAnswer === 1 || question.correctAnswer === 2 || question.correctAnswer === 3) {
+                question.correctAnswer = ['A', 'B', 'C', 'D'][question.correctAnswer];
+            }
             await dbQuizzes.createQuizQuestions(newQuiz.insertId, question.question, question.options[0], question.options[1], question.options[2], question.options[3], question.correctAnswer, question.explanation, newQuestions.questions.indexOf(question) + 1);
         }
         res.json({ success: true, newQuiz });
@@ -234,6 +237,9 @@ router.post('/create', requireAuth, async (req, res) => {
 
         // Save each question of the quiz to the database
         for (const question of newQuestions.questions) {
+            if (question.correctAnswer === 0 || question.correctAnswer === 1 || question.correctAnswer === 2 || question.correctAnswer === 3) {
+                question.correctAnswer = ['A', 'B', 'C', 'D'][question.correctAnswer];
+            }
             await dbQuizzes.createQuizQuestions(newQuiz.insertId, question.question, question.options[0], question.options[1], question.options[2], question.options[3], question.correctAnswer, question.explanation, newQuestions.questions.indexOf(question) + 1);
         }
         res.json({ success: true, newQuiz });

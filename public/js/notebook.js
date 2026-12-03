@@ -268,11 +268,31 @@ function removeAllHTMLTagsExceptPAndBr(html) {
 }
 
 // Function to generate a quiz based on the current note
+function setGenerationLoading(iconId, isLoading) {
+    const icon = document.getElementById(iconId);
+    const button = icon?.closest('button');
+    if (!icon || !button) return;
+
+    if (!icon.dataset.idleClass) icon.dataset.idleClass = icon.className;
+    icon.className = isLoading
+        ? 'bi bi-arrow-repeat mr-1 notebook-spinner'
+        : icon.dataset.idleClass;
+    button.disabled = isLoading;
+    button.setAttribute('aria-busy', String(isLoading));
+    button.classList.toggle('cursor-wait', isLoading);
+}
+
 function generateQuiz() {
+    if (!activeNote) {
+        showErrorModal('Save or select a note before generating a quiz.');
+        return;
+    }
+
     const topic = removeAllHTMLTagsExceptPAndBr(noteEditor.innerHTML);
     const difficulty = 'medium';
     const questionCount = 10;
 
+    setGenerationLoading('quiz-icon', true);
     $.ajax({
         url: '/api/quiz',
         method: 'POST',
@@ -293,6 +313,12 @@ function generateQuiz() {
             }
             const newQuiz = response.newQuiz;
             showSaveStatus('Quiz generated successfully', false);
+        },
+        error: function () {
+            showSaveStatus('Error occurred while generating the quiz.', true);
+        },
+        complete: function () {
+            setGenerationLoading('quiz-icon', false);
         }
     });
 }
@@ -304,6 +330,7 @@ function generateConnections() {
         return;
     }
 
+    setGenerationLoading('connections-icon', true);
     $.ajax({
         url: '/api/notebook/generate-connections',
         method: 'POST',
@@ -317,6 +344,12 @@ function generateConnections() {
             }
             
             showSaveStatus('Connections generated successfully', false);
+        },
+        error: function () {
+            showErrorModal('Error occurred while generating note connections.');
+        },
+        complete: function () {
+            setGenerationLoading('connections-icon', false);
         }
     });
 }
