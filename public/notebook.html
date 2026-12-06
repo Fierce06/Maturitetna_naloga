@@ -186,7 +186,11 @@
 
                 <div class="grid min-h-[calc(100vh-10.5rem)] bg-slate-100/80 xl:grid-cols-[190px_minmax(0,1fr)]">
                     <aside class="border-b border-slate-200 bg-white p-4 xl:border-b-0 xl:border-r">
-                        <div class="mb-3 flex items-center justify-between"><h2 class="text-sm font-bold text-slate-900">My Notes</h2><span id="note-count" class="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-500">3</span></div>
+                        <div class="mb-3 flex items-center justify-between"><h2 class="text-sm font-bold text-slate-900">My Notes</h2><span id="note-count" class="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-500">0</span></div>
+                        <label for="notes-subject-filter" class="mb-1 block text-xs font-medium text-slate-500">Filter by subject</label>
+                        <select id="notes-subject-filter" class="mb-3 w-full rounded-lg border border-slate-200 bg-white px-2 py-2 text-sm text-slate-700">
+                            <option value="">All subjects</option>
+                        </select>
                         <div id="notes-list" class="grid gap-2 sm:grid-cols-3 xl:grid-cols-1"></div>
                         <button type="button" id="quick-photo" class="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-blue-300 bg-blue-50 p-3 text-sm font-semibold text-blue-700 hover:bg-blue-100"><i class="bi bi-camera-fill"></i> Quick Photo</button>
                     </aside>

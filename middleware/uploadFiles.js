@@ -1,10 +1,14 @@
 const crypto = require('crypto');
+const fs = require('fs');
 const path = require('path');
 const multer = require('multer');
 
-// Nastavimo kam in kako se bo shranila datoteka
+const materialsDirectory = path.join(__dirname, '..', 'uploads', 'materials');
+
 const storage = multer.diskStorage({
-    destination: 'uploads/',
+    destination: (_req, _file, cb) => {
+        fs.mkdir(materialsDirectory, { recursive: true }, error => cb(error, materialsDirectory));
+    },
     filename: (req, file, cb) => {
         // Končnica datoteke
         const ext = path.extname(file.originalname).toLocaleLowerCase();

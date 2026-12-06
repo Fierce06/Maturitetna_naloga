@@ -77,6 +77,33 @@ function renderExams(exams) {
     });
 }
 
+function formatFileSize(bytes) {
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+function renderMaterials(materials) {
+    const container = $('#subject-materials');
+    if (materials.length === 0) {
+        container.html('<p class="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">No study materials uploaded yet.</p>');
+        return;
+    }
+
+    container.empty();
+    materials.forEach(material => {
+        const link = $('<a class="group flex items-center justify-between gap-3 rounded-xl border border-slate-200 p-3 transition hover:border-blue-300 hover:bg-blue-50"></a>')
+            .attr('href', `/api/subjects/${encodeURIComponent(subjectId)}/materials/${encodeURIComponent(material.id)}/download`);
+        const details = $('<span class="min-w-0"></span>');
+        $('<strong class="block truncate text-sm font-semibold text-slate-900"></strong>').text(material.original_name).appendTo(details);
+        $('<span class="mt-1 block text-xs text-slate-500"></span>')
+            .text(`${formatFileSize(Number(material.file_size))} · ${formatDate(material.created_at)}`)
+            .appendTo(details);
+        link.append(details, $('<i class="bi bi-download shrink-0 text-slate-400 transition group-hover:text-blue-600" aria-hidden="true"></i>'));
+        container.append(link);
+    });
+}
+
 function fetchSubjectInfo() {
     if (!Number.isInteger(subjectId) || subjectId < 1) {
         showErrorModal('A valid subject could not be found.');
@@ -86,16 +113,19 @@ function fetchSubjectInfo() {
     $.when(
         $.get(`/api/subjects/${encodeURIComponent(subjectId)}`),
         $.get('/api/notebook'),
-        $.get('/api/exams/')
-    ).done(function (subjectResponse, notesResponse, examsResponse) {
+        $.get('/api/exams/'),
+        $.get(`/api/subjects/${encodeURIComponent(subjectId)}/materials`)
+    ).done(function (subjectResponse, notesResponse, examsResponse, materialsResponse) {
         const subject = subjectResponse[0].subject;
         const notes = notesResponse[0].data.filter(note => Number(note.subject_id) === subjectId);
         const exams = examsResponse[0].exams.filter(exam => Number(exam.subject_id) === subjectId);
+        const materials = materialsResponse[0].data;
 
         $('#subject-name').text(subject.name);
         $('#subject-description').text(subject.description || 'Keep all your study materials and assessments in one place.');
         renderNotes(notes);
         renderExams(exams);
+        renderMaterials(materials);
 
         selectedColor = subject.color || '#3b82f6';
         selectedIcon = subject.icon || 'bi-calculator';
@@ -106,6 +136,45 @@ function fetchSubjectInfo() {
 
 $(document).ready(function () {
     fetchSubjectInfo();
+
+    $('#material-upload-form').on('submit', function (event) {
+        event.preventDefault();
+        const input = document.getElementById('material-files');
+        if (!input.files.length) {
+            showErrorModal('Choose at least one file to upload.');
+            return;
+        }
+
+        const formData = new FormData();
+        Array.from(input.files).forEach(file => formData.append('files', file));
+        const uploadButton = document.getElementById('upload-materials');
+        uploadButton.disabled = true;
+        uploadButton.innerHTML = '<i class="bi bi-arrow-repeat mr-1"></i> Uploading...';
+
+        $.ajax({
+            url: `/api/subjects/${encodeURIComponent(subjectId)}/materials`,
+            method: 'POST',
+            data: formData,
+            processData: false,
+            contentType: false,
+            dataType: 'json',
+            success: function (response) {
+                if (!response.success) {
+                    showErrorModal(response.error || 'Could not upload materials.');
+                    return;
+                }
+                renderMaterials(response.data);
+                input.value = '';
+            },
+            error: function (xhr) {
+                showErrorModal(xhr.responseJSON?.error || 'Could not upload materials.');
+            },
+            complete: function () {
+                uploadButton.disabled = false;
+                uploadButton.innerHTML = '<i class="bi bi-upload mr-1"></i> Upload';
+            }
+        });
+    });
 
     $("#subjectForm").on("submit", function (e) {
         e.preventDefault();

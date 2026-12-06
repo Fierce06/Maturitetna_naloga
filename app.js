@@ -169,6 +169,7 @@ app.get('/reset-password', (req, res) => {
 // API for authentication, subjects, exams, notebook, profile photo, quizzes, friends, and battles
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/subjects', require('./routes/subjects'));
+app.use('/api/subjects/:subjectId/materials', require('./routes/materials'));
 app.use('/api/exams', require('./routes/exams'));
 app.use('/api/notebook', require('./routes/notebook'));
 app.use('/api/profile-photo', require('./routes/profilePhoto'));

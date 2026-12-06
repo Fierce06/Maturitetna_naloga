@@ -159,6 +159,27 @@
                     </div>
                 </div>
 
+                <section class="mb-6 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm" aria-labelledby="subject-materials-title">
+                    <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div>
+                            <h2 id="subject-materials-title" class="text-lg font-semibold text-slate-900">Study materials</h2>
+                            <p class="mt-1 text-sm text-slate-500">Keep reference files and resources for this subject together.</p>
+                        </div>
+                        <form id="material-upload-form" class="flex flex-col gap-2 sm:flex-row sm:items-center">
+                            <label for="material-files" class="sr-only">Choose study materials</label>
+                            <input id="material-files" name="files" type="file" multiple required accept=".jpg,.jpeg,.png,.webp,.pdf,.doc,.docx,.xls,.xlsx"
+                                class="max-w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-blue-50 file:px-3 file:py-1 file:font-semibold file:text-blue-700">
+                            <button id="upload-materials" type="submit" class="shrink-0 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-500">
+                                <i class="bi bi-upload mr-1"></i> Upload
+                            </button>
+                        </form>
+                    </div>
+                    <p class="mb-3 text-xs text-slate-500">Up to 5 files per upload, 5 MB each. PDF, Word, Excel, JPG, PNG, and WebP.</p>
+                    <div id="subject-materials" class="space-y-2" aria-live="polite">
+                        <p class="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">Loading materials...</p>
+                    </div>
+                </section>
+
                 <div class="grid gap-6 xl:grid-cols-2">
                     <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm" aria-labelledby="subject-notes-title">
                         <div class="mb-4 flex items-center justify-between gap-3">
