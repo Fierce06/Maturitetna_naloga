@@ -21,6 +21,21 @@ router.get('/all-friends', requireAuth, async (req, res) => {
 });
 
 /**
+ * Get all followers for the authenticated user.
+ * @returns { success: boolean, followers: Array } - List of followers for the user.
+ */
+router.get('/followers', requireAuth, async (req, res) => {
+    const user_id = req.session.userId;
+    try {
+        const followers = await dbFriends.getFollowers(user_id);
+        res.json({ success: true, followers });
+    } catch (error) {
+        console.error('Error fetching followers:', error);
+        res.status(500).json({ error: 'Internal server error' });
+    }
+});
+
+/**
  * Search for users by username.
  * @param { string } username - The username to search for.
  * @returns { success: boolean, users: Array } - List of users matching the search criteria.
@@ -92,6 +107,33 @@ router.post('/add-friend/:friend_id', requireAuth, async (req, res) => {
     }
 });
 
+/**
+ * Remove a follower from the authenticated user's follower list.
+ * @param { number } friend_id - The ID of the follower to remove.
+ * @returns { success: boolean } - Indicates whether the removal was successful.
+ */
+router.post('/remove-follower/:friend_id', requireAuth, async (req, res) => {
+    const user_id = req.session.userId; 
+    const friend_id = req.params.friend_id;
+
+    if (!user_id || !friend_id) {
+        return res.status(400).json({ error: 'Missing required fields' });  
+    }
+
+    try {
+        await dbFriends.removeFollower(user_id, friend_id);
+        res.json({ success: true });
+    } catch (error) {
+        console.error('Error removing follower:', error);
+        res.status(500).json({ error: 'Internal server error' });
+    }
+});
+
+/**
+ * Remove a friend from the authenticated user's friend list.
+ * @param { number } friend_id - The ID of the friend to remove.
+ * @returns { success: boolean } - Indicates whether the removal was successful.
+ */
 router.delete('/remove-friend/:friend_id', requireAuth, async (req, res) => {
     const user_id = req.session.userId; 
     const friend_id = req.params.friend_id;

@@ -123,156 +123,88 @@
                 </button>
             </nav>
             <!-- LEGAL DOCUMENTS -->
-<div class="mt-auto pt-4">
-    <div class="flex justify-center gap-3 border-t border-slate-200 pt-3">
-        <a href="/legal/legal/privacy-policy.pdf"
-           target="_blank"
-           rel="noopener noreferrer"
-           class="text-xs text-slate-400 hover:text-blue-600">
-            Privacy Policy
-        </a>
+            <div class="mt-auto pt-4">
+                <div class="flex justify-center gap-3 border-t border-slate-200 pt-3">
+                    <a href="/legal/legal/privacy-policy.pdf"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-xs text-slate-400 hover:text-blue-600">
+                        Privacy Policy
+                    </a>
 
-        <span class="text-slate-300">|</span>
+                    <span class="text-slate-300">|</span>
 
-        <a href="/legal/legal/terms-of-service.pdf"
-           target="_blank"
-           rel="noopener noreferrer"
-           class="text-xs text-slate-400 hover:text-blue-600">
-            Terms of Service
-        </a>
-    </div>
-</div>
+                    <a href="/legal/legal/terms-of-service.pdf"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-xs text-slate-400 hover:text-blue-600">
+                        Terms of Service
+                    </a>
+                </div>
+            </div>
         </aside>
 
 
-
-    <!-- =====================================================
-         MAIN EXAM CONTENT
-    ====================================================== -->
-
     <main class="min-w-0 flex-1">
-
-
-
-        <!-- =================================================
-             SMALL OVERVIEW
-        ================================================== -->
-
-        <section
-            class="sg-exam-stats mb-6 grid gap-4 sm:grid-cols-2"
-        >
-
-            <!-- TOTAL -->
-
-            <div
-                class="rounded-2xl border border-slate-200 bg-white/80 p-5 shadow-lg shadow-slate-200/40"
-            >
-
-                <div
-                    class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-100 text-blue-600"
-                >
+        <section class="sg-exam-stats mb-6 grid gap-4 sm:grid-cols-2">
+            <div class="rounded-2xl border border-slate-200 bg-white/80 p-5 shadow-lg shadow-slate-200/40">
+                <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-100 text-blue-600">
                     <i class="bi bi-calendar-event"></i>
                 </div>
 
-
-                <p
-                    class="mt-4 text-sm font-medium text-slate-500"
-                >
+                <p class="mt-4 text-sm font-medium text-slate-500">
                     Scheduled Exams
                 </p>
 
-
-                <p
-                    id="scheduledCount"
-                    class="mt-1 text-3xl font-bold text-slate-900"
-                >
+                <p id="scheduledCount"  class="mt-1 text-3xl font-bold text-slate-900" >
                     0
                 </p>
-
             </div>
 
 
             <!-- NEXT -->
 
             <div class="rounded-2xl border border-slate-200 bg-white/80 p-5 shadow-lg shadow-slate-200/40"  >
-
                 <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-100 text-violet-600" >
                     <i class="bi bi-clock"></i>
                 </div>
-
 
                 <p class="mt-4 text-sm font-medium text-slate-500" >
                     Next Exam
                 </p>
 
-
                 <p id="nextExamText" class="mt-1 text-lg font-bold text-slate-900" >
                     None
                 </p>
-
             </div>
-
         </section>
 
 
         <section class="grid gap-6 xl:grid-cols-[390px_1fr]">
-
             <div id="createExamSection" class="h-fit rounded-2xl border border-slate-200 bg-white/80 p-4 pl-6 shadow-lg shadow-slate-200/50 backdrop-blur-sm" >
-
                 <div class="mb-6">
-
-
-                    <h2
-                        class="mt-1 text-xl font-bold text-slate-900"
-                    >
+                    <h2 class="mt-1 text-xl font-bold text-slate-900">
                         Create Exam
                     </h2>
-
 
                     <p class="mt-1 text-sm text-slate-500">
                         Add an exam to your study schedule.
                     </p>
-
                 </div>
 
-
-                <form
-                    id="examForm"
-                    class="space-y-5"
-                >
-
-                    <!-- SUBJECT -->
-
+                <form id="examForm" class="space-y-5" >
                     <div>
-
-                        <label
-                            for="subject"
-                            class="mb-2 block text-sm font-semibold text-slate-700"
-                        >
+                        <label for="subject" class="mb-2 block text-sm font-semibold text-slate-700" >
                             Subject
                         </label>
 
-
-                        <select
-                            id="subjectSelect"
-                            name="subjectSelect"
-                            required
-                            class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
-                        >
+                        <select  id="subjectSelect" name="subjectSelect" required class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100">
 
                         </select>
-
                     </div>
 
-
-                    <!-- TITLE -->
-
                     <div>
-
-                        <label
-                            for="examTitle"
-                            class="mb-2 block text-sm font-semibold text-slate-700"
-                        >
+                        <label for="examTitle" class="mb-2 block text-sm font-semibold text-slate-700" >
                             Exam name
                         </label>
 
@@ -284,147 +216,70 @@
                             maxlength="100"
                             required
                             placeholder="e.g. Mechanics Test"
-                            class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
-                        >
-
+                            class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-100" >
                     </div>
 
-
-                    <!-- DATE -->
-
                     <div>
-
-                        <label
-                            for="examDate"
-                            class="mb-2 block text-sm font-semibold text-slate-700"
-                        >
+                        <label for="examDate" class="mb-2 block text-sm font-semibold text-slate-700" >
                             Exam date
                         </label>
-
 
                         <input
                             id="examDate"
                             type="date"
                             name="examDate"
                             required
-                            class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
-                        >
-
+                            class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100" >
                     </div>
 
-
-                    <!-- CREATE -->
-
-                    <button
-                        type="submit"
-                        class="flex w-full mb-3 items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-500 focus:ring-4 focus:ring-blue-100"
-                    >
-
+                    <button type="submit" class="flex w-full mb-3 items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-500 focus:ring-4 focus:ring-blue-100" >
                         <i class="bi bi-check-lg"></i>
-
                         Create Exam
-
                     </button>
-
                 </form>
 
 
-                <!-- SUCCESS -->
-
-                <div
-                    id="successMessage"
-                    class="mt-4 hidden rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-medium text-emerald-700"
-                >
+                <div id="successMessage" class="mt-4 hidden rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-medium text-emerald-700" >
                     <i class="bi bi-check-circle mr-1"></i>
-
                     Exam created successfully.
                 </div>
-
             </div>
 
-
-
-            <!-- =================================================
-                 UPCOMING EXAMS
-            ================================================== -->
-
             <div>
-
-                <div
-                    class="mb-4 flex items-end justify-between gap-4"
-                >
-
+                <div class="mb-4 flex items-end justify-between gap-4" >
                     <div>
-
-                        <h2
-                            class="text-xl font-bold text-slate-900"
-                        >
+                        <h2 class="text-xl font-bold text-slate-900"  >
                             Upcoming Exams
                         </h2>
 
-
-                        <p
-                            class="mt-1 text-sm text-slate-500"
-                        >
+                        <p class="mt-1 text-sm text-slate-500" >
                             Your planned exams.
                         </p>
-
                     </div>
-
                 </div>
 
 
-                <!-- LIST -->
+                <div  id="upcomingContainer" class="space-y-2" ></div>
 
-                <div
-                    id="upcomingContainer"
-                    class="space-y-2"
-                ></div>
-
-
-                <!-- EMPTY -->
-
-                <div
-                    id="emptyState"
-                    class="rounded-2xl border border-dashed border-slate-300 bg-white/70 px-6 py-14 text-center"
-                >
-
-                    <div
-                        class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-violet-100 text-violet-600"
-                    >
+                <div id="emptyState" class="rounded-2xl border border-dashed border-slate-300 bg-white/70 px-6 py-14 text-center">
+                    <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-violet-100 text-violet-600" >
                         <i class="bi bi-calendar-plus text-2xl"></i>
                     </div>
 
-
-                    <h3
-                        class="mt-4 text-lg font-semibold text-slate-900"
-                    >
+                    <h3 class="mt-4 text-lg font-semibold text-slate-900" >
                         No exams scheduled
                     </h3>
 
-
-                    <p
-                        class="mx-auto mt-2 max-w-sm text-sm leading-6 text-slate-500"
-                    >
+                    <p class="mx-auto mt-2 max-w-sm text-sm leading-6 text-slate-500" >
                         Create an exam and it will appear here until its scheduled date arrives.
                     </p>
-
                 </div>
-
             </div>
-
         </section>
-
     </main>
 
 
-
-    <!-- =====================================================
-         RIGHT SIDEBAR
-    ====================================================== -->
-
-    <aside
-            class="w-full max-w-[350px] rounded-2xl border border-slate-200 bg-white/80 p-5 shadow-lg shadow-slate-200/60 backdrop-blur-sm right">
+    <aside class="w-full max-w-[350px] rounded-2xl border border-slate-200 bg-white/80 p-5 shadow-lg shadow-slate-200/60 backdrop-blur-sm right">
             <!-- Calendar on top and exams on bottom -->
             <div class="w-full max-w-md bg-white rounded-2xl">
 

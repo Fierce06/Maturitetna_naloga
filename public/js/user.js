@@ -68,7 +68,6 @@ function pripraviUporabniskiProfil() {
         <section class="sg-photo-dialog" role="dialog" aria-modal="true" aria-labelledby="sg-photo-title" tabindex="-1">
             <header class="sg-photo-header">
                 <div>
-                    <p class="sg-photo-eyebrow"><i class="bi bi-stars"></i> PERSONALIZE YOUR SPACE</p>
                     <h2 class="sg-photo-title" id="sg-photo-title">Your profile photo</h2>
                     <p class="sg-photo-subtitle">Make your StudyGraph account feel more like you. Your photo will appear across the app.</p>
                 </div>

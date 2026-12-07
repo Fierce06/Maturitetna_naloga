@@ -28,6 +28,24 @@ function getUsername() {
     });
 }
 
+$('#deleteAccount').on('click', function (e) {
+    e.preventDefault();
+    $('#deleteAccountModal').removeClass('hidden');
+    $('#deleteAccountModal').addClass('flex');
+});
+
+$('#closeDeleteAccountModal').on('click', function (e) {
+    e.preventDefault();
+    $('#deleteAccountModal').removeClass('flex');
+    $('#deleteAccountModal').addClass('hidden');
+});
+
+$("#cancelDeleteAccount").on('click', function (e) {
+    e.preventDefault();
+    $('#deleteAccountModal').removeClass('flex');
+    $('#deleteAccountModal').addClass('hidden');
+});
+
 $(document).ready(function () {
     getTokenUsage();
     getUsername();
@@ -74,6 +92,25 @@ $(document).ready(function () {
                 $('#currentPassword').val('');
                 $('#newPassword').val('');
                 $('#confirmPassword').val('');
+            }
+        });
+    });
+
+    $('#deleteAccountForm').on('submit', function (e) {
+        e.preventDefault();
+        const password = $('#deletePassword').val().trim();
+
+        $.ajax({
+            url: '/api/auth/delete-account',
+            method: 'DELETE',
+            contentType: 'application/json',
+            data: JSON.stringify({ password }),
+            success: function (response) {
+                if (!response.success) {
+                    showErrorModal(response.error || 'Error occurred while deleting account.');
+                    return;
+                }
+                window.location.href = '/signup';
             }
         });
     });

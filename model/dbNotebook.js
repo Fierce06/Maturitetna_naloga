@@ -148,12 +148,22 @@ module.exports.updateNote = async function (note_id,  user_id,  title,  content,
     return rows[0];
 };
 
+/**
+ * Get note connections for a specific user.
+ * @param {*} user_id 
+ * @returns 
+ */
 module.exports.getNoteConnections = async function (user_id) {
     const query = `SELECT * FROM note_connections WHERE user_id = ?`
     const [rows] = await client.query(query, [user_id]);
     return rows;
 }
 
+/**
+ * Get note connections for a specific user, including the title of the source note.
+ * @param {*} user_id 
+ * @returns 
+ */
 module.exports.getNoteConnectionsForUser = async function (user_id) {
     const query = `
         SELECT nc.*, source_note.title AS source_title
@@ -167,6 +177,15 @@ module.exports.getNoteConnectionsForUser = async function (user_id) {
     return rows;
 }
 
+/**
+ * Insert a new note connection.
+ * @param {*} user_id 
+ * @param {*} title 
+ * @param {*} description 
+ * @param {*} source_note_id 
+ * @param {*} target_note_id 
+ * @returns 
+ */
 module.exports.insertNoteConnection = async function (user_id, title, description, source_note_id, target_note_id) {
     await client.query(
         `DELETE FROM note_connections WHERE user_id = ? AND source_note_id = ?`,

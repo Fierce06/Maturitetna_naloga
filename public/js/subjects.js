@@ -97,6 +97,21 @@ function allSubjects() {
             const subjectList = $('#subjectList');
             subjectList.empty();
 
+            if (!response.subjects || response.subjects.length === 0) {
+                subjectList.append(`
+                    <div class="rounded-xl border border-dashed border-slate-300 
+                                bg-slate-50 p-10 text-center">
+                        <p class="font-medium text-slate-700">
+                            You don't have any subjects yet.
+                        </p>
+                        <button onclick="openModal()" class="mt-3 inline-block text-sm font-medium text-blue-600">
+                            Add a subject.
+                        </button>
+                    </div>
+                `);
+                return;
+            }
+
             response.subjects.forEach(subject => {
                 const subjectItem = $(`
                     <li class="group min-w-0 w-full rounded-2xl border border-gray-100 bg-white p-5
@@ -133,24 +148,6 @@ function allSubjects() {
                             <span class="text-sm font-semibold text-gray-800">
                                 ${subject.total_notes}
                             </span>
-                        </div>
-
-                        <!-- Progress -->
-                        <div class="mt-5">
-                            <div class="mb-2 flex items-center justify-between">
-                                <span class="text-xs font-medium text-gray-500">
-                                    Learning progress
-                                </span>
-                                <span class="text-sm font-bold" style="color: ${subject.color}">
-                                    70%
-                                </span>
-                            </div>
-
-                            <div class="h-2 w-full overflow-hidden rounded-full bg-gray-100">
-                                <div class="h-full rounded-full transition-all duration-500"
-                                    style="width: 70%; background-color: ${subject.color}">
-                                </div>
-                            </div>
                         </div>
 
                         <!-- Footer -->

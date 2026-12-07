@@ -130,6 +130,17 @@ $('#confirmDeleteFriend').on('click', async function () {
     closeDeleteFriendModal();
 });
 
+$('#closeFollowYouModal').on('click', function () {
+    $('#followYouModal').removeClass('flex').addClass('hidden');
+    $('#followYouResults').empty();
+    $('#followYouMessage').addClass('hidden').text('');
+});
+
+$('#followYouButton').on('click', function () {
+    $('#followYouModal').removeClass('hidden').addClass('flex');
+    getFollowers();
+});
+
 // Function to remove a friend by sending a DELETE request to the server
 function removeFriend(friendId) {
     $.ajax({
@@ -141,6 +152,7 @@ function removeFriend(friendId) {
                 return;
             }
             getAllFriends();
+            $('#followYouModal').removeClass('flex').addClass('hidden');
         }
     });
 }
@@ -178,7 +190,106 @@ function getOnlineUsers() {
     });
 }
 
+// Function to fetch and update the online status of followers
+function getFollowers() {
+    $.ajax({
+        url: '/api/friends/followers',
+        method: 'GET',
+        success(response) {
+            if (!response.success) {
+                showErrorModal(response.error || 'An unexpected error occurred while fetching followers.');
+                return;
+            }
+            $('#followYouCount').html(`${response.followers.length}`);
+            const results = $('#followYouResults').empty();
+            response.followers.forEach(follower => {
+                results.append(`
+                    
+                    <div class="flex items-center justify-between rounded-2xl border border-slate-200 bg-white p-2 pl-4 shadow-sm hover:shadow-md transition-all duration-200">
+                        <span class="font-medium text-slate-800">
+                            ${follower.username}
+                        </span>
+
+                        <div class="flex items-center gap-2">
+                            ${
+                                follower.is_following ?
+                                `
+                                <!--
+                                    <button
+                                        class="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-emerald-700 bg-emerald-100 hover:bg-emerald-200 transition-colors"
+                                        onclick="openQuizBattleModal(${follower.id}, '${follower.username}')">
+                                        <i class="bi bi-controller"></i>
+                                        Challenge
+                                    </button>
+                                    -->
+
+                                    <button
+                                        class="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-red-700 bg-red-100 hover:bg-red-200 transition-colors"
+                                        onclick="removeFriend(${follower.id})">
+                                        <i class="bi bi-person-dash"></i>
+                                        Unfollow
+                                    </button>
+                                `
+                                :
+                                `
+                                    <button
+                                        class="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-blue-700 bg-blue-100 hover:bg-blue-200 transition-colors"
+                                        onclick="addFriend(${follower.id})">
+                                        <i class="bi bi-person-plus"></i>
+                                        Follow back
+                                    </button>
+
+                                    <button
+                                        class="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-red-700 bg-red-100 hover:bg-red-200 transition-colors"
+                                        onclick="removeFollower(${follower.id})">
+                                        <i class="bi bi-person-x"></i>
+                                        Remove
+                                    </button>
+                                `
+                            }
+                        </div>
+                    </div>
+
+                `);
+            });
+        }
+    });
+}
+
+// Function to add a friend by sending a POST request to the server
+function addFriend(friendId) {
+    $.ajax({
+        url: `/api/friends/add-friend/${encodeURIComponent(friendId)}`,
+        method: 'POST',
+        success: function (response) {
+            if (!response.success) {
+                showErrorModal(response.error || 'Unable to add this friend.');
+                return;
+            }
+            getAllFriends();
+            $('#followYouModal').removeClass('flex').addClass('hidden');
+        }
+    });
+}
+
+// Function to remove a follower by sending a POST request to the server
+function removeFollower(friendId) {
+    $.ajax({
+        url: `/api/friends/remove-follower/${encodeURIComponent(friendId)}`,
+        method: 'POST',
+        success: function (response) {
+            if (!response.success) {
+                showErrorModal(response.error || 'Unable to remove this friend.');
+                return;
+            }
+            getAllFriends();
+            $('#followYouModal').removeClass('flex').addClass('hidden');
+        }
+    });
+}
+
 getOnlineUsers();
+getFollowers();
 setInterval(getOnlineUsers, 30 * 1000);
 
 

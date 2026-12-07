@@ -74,7 +74,11 @@ router.get('/questions/:id', requireAuth, async (req, res) => {
     }
 });
 
-// Fetch an owned quiz and its questions for the quiz editor.
+/**
+ * Get a specific quiz and its questions by its ID for the authenticated user.
+ * @param { number } id - The ID of the quiz to retrieve.
+ * @returns { success: boolean, quiz: Object, questions: Array } - The requested quiz object and its associated questions.
+ */
 router.get('/:id', requireAuth, async (req, res) => {
     try {
         const quiz = await dbQuizzes.getQuizById(req.params.id);
@@ -92,7 +96,13 @@ router.get('/:id', requireAuth, async (req, res) => {
     }
 });
 
-// Update an owned quiz and replace its editable questions.
+/**
+ * Update a quiz and its questions for the authenticated user.
+ * @param { number } id - The ID of the quiz to update.
+ * @param { string } title - The new title for the quiz.
+ * @param { Array } questions - The updated list of questions for the quiz.
+ * @returns { success: boolean } - Indicates if the update was successful.
+ */
 router.put('/:id', requireAuth, async (req, res) => {
     const { title, questions } = req.body;
     if (typeof title !== 'string' || !title.trim() || title.trim().length > 255 ||
@@ -168,6 +178,9 @@ router.post('/', requireAuth, async (req, res) => {
 
         // Save each question of the quiz to the database
         for (const question of newQuestions.questions) {
+            if (question.correctAnswer === 0 || question.correctAnswer === 1 || question.correctAnswer === 2 || question.correctAnswer === 3) {
+                question.correctAnswer = ['A', 'B', 'C', 'D'][question.correctAnswer];
+            }
             await dbQuizzes.createQuizQuestions(newQuiz.insertId, question.question, question.options[0], question.options[1], question.options[2], question.options[3], question.correctAnswer, question.explanation, newQuestions.questions.indexOf(question) + 1);
         }
         res.json({ success: true, newQuiz });
@@ -224,6 +237,9 @@ router.post('/create', requireAuth, async (req, res) => {
 
         // Save each question of the quiz to the database
         for (const question of newQuestions.questions) {
+            if (question.correctAnswer === 0 || question.correctAnswer === 1 || question.correctAnswer === 2 || question.correctAnswer === 3) {
+                question.correctAnswer = ['A', 'B', 'C', 'D'][question.correctAnswer];
+            }
             await dbQuizzes.createQuizQuestions(newQuiz.insertId, question.question, question.options[0], question.options[1], question.options[2], question.options[3], question.correctAnswer, question.explanation, newQuestions.questions.indexOf(question) + 1);
         }
         res.json({ success: true, newQuiz });
@@ -233,8 +249,13 @@ router.post('/create', requireAuth, async (req, res) => {
     }
 });
 
-// Submit quiz result for the authenticated user
-// This endpoint allows the user to submit their quiz results, including the quiz ID, score, and total number of questions. The result is stored in the database for future reference.
+/**
+ * Submit a quiz result for the authenticated user.
+ * @param { number } quiz_id - The ID of the quiz.
+ * @param { number } score - The user's score.
+ * @param { number } total_questions - The total number of questions in the quiz.
+ * @returns { success: boolean } - Indicates if the submission was successful.
+ */
 router.post('/submit', requireAuth, async (req, res) => {
     const { quiz_id, score, total_questions } = req.body;
     const user_id = req.session.userId;

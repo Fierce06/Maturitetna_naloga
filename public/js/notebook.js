@@ -27,53 +27,46 @@ function scheduleSave() {
     saveTimer = setTimeout(saveCurrentNote, 30000);
 }
 
-// Function to render the list of notes in the sidebar
+// Function to render notes grouped by subject
 function renderNotesList() {
-    // Clear the existing list and update the note count
     notesList.innerHTML = '';
-    noteCount.textContent = notes.length;
-    // Sort notes by updated_at in descending order and create buttons for each note
-    [...notes].sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at)).forEach(note => {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.dataset.noteId = note.id;
-        button.className = 'rounded-xl border p-3 text-left transition ' + (Number(activeNote?.id) === Number(note.id) ? 'border-blue-300 bg-blue-50 shadow-sm' : 'border-slate-200 bg-white hover:border-blue-200 hover:bg-slate-50');
-        const title = document.createElement('strong');
-        title.className = 'block truncate text-sm text-slate-900';
-        title.textContent = note.title;
-        const meta = document.createElement('span');
-        meta.className = 'mt-1 block text-xs text-slate-500';
-        meta.textContent = new Date(note.updated_at).toLocaleDateString('sl-SI', { day: 'numeric', month: 'short' });
-        button.append(title, meta);
-        notesList.appendChild(button);
+    const filterSubjectId = document.getElementById('notes-subject-filter').value;
+    const visibleNotes = notes.filter(note => !filterSubjectId || String(note.subject_id) === filterSubjectId);
+    noteCount.textContent = visibleNotes.length;
+
+    const subjectNames = new Map(subjects.map(subject => [String(subject.id), subject.name]));
+    const groups = new Map();
+    visibleNotes.forEach(note => {
+        const subjectId = String(note.subject_id);
+        if (!groups.has(subjectId)) groups.set(subjectId, []);
+        groups.get(subjectId).push(note);
     });
-}
 
-// Function to fetch all subject IDs and populate the subject select dropdown
-var subjectsList = [];
-function allSubjectIds() {
-    $.ajax({
-        url: '/api/subjects/subjectIds',
-        method: 'GET',
-        dataType: 'json',
+    [...groups.entries()]
+        .sort((a, b) => (subjectNames.get(a[0]) || '').localeCompare(subjectNames.get(b[0]) || '', 'sl'))
+        .forEach(([subjectId, subjectNotes]) => {
+            const heading = document.createElement('h3');
+            heading.className = 'px-1 pt-2 text-xs font-bold uppercase tracking-wide text-slate-500';
+            heading.textContent = subjectNames.get(subjectId) || 'Unknown subject';
+            notesList.appendChild(heading);
 
-        success: function (response) {
-            if (response.success == false) {
-                showErrorModal(response.error || 'Error occurred while fetching subjects.');
-                return;
-            }
-
-            $('#emptyState').hide();
-
-            const selectSubjects = $('#subjectSelect');
-
-            response.subjectIds.forEach(subject => {
-                subjectsList.push(subject);
-                const option = $(`<option value="${subject.id}">${subject.name}</option>`)
-                selectSubjects.append(option);
-            })
-        }
-    });
+            subjectNotes
+                .sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at))
+                .forEach(note => {
+                    const button = document.createElement('button');
+                    button.type = 'button';
+                    button.dataset.noteId = note.id;
+                    button.className = 'rounded-xl border p-3 text-left transition ' + (Number(activeNote?.id) === Number(note.id) ? 'border-blue-300 bg-blue-50 shadow-sm' : 'border-slate-200 bg-white hover:border-blue-200 hover:bg-slate-50');
+                    const title = document.createElement('strong');
+                    title.className = 'block truncate text-sm text-slate-900';
+                    title.textContent = note.title;
+                    const meta = document.createElement('span');
+                    meta.className = 'mt-1 block text-xs text-slate-500';
+                    meta.textContent = new Date(note.updated_at).toLocaleDateString('sl-SI', { day: 'numeric', month: 'short' });
+                    button.append(title, meta);
+                    notesList.appendChild(button);
+                });
+        });
 }
 
 // Function to load a specific note into the editor
@@ -107,40 +100,41 @@ function loadNote(note) {
 
 // Function to load the notebook data and subjects from the server
 function loadNotebook() {
-    $.ajax({
-        url: API_URL,
-        method: 'GET',
-        dataType: 'json',
-        success: function (response) {
-            if (response.success === false) {
-                showSaveStatus(response.error || 'Error occurred while loading notes.', true);
-                return;
-            }
-
-            // Populate the notes array with the response data
-            notes = Array.isArray(response.data) ? response.data : [];
-            renderNotesList();
-            const requestedNote = notes.find(note => Number(note.id) === Number(noteId));
-            if (requestedNote) loadNote(requestedNote);
-            else if (noteId) loadNote(noteId);
-            else if (notes[0]) loadNote(notes[0]);
-            else showSaveStatus('Create new note', false);
+    $.when(
+        $.ajax({ url: API_URL, method: 'GET', dataType: 'json' }),
+        $.ajax({ url: '/api/subjects/', method: 'GET', dataType: 'json' })
+    ).done(function (notesResult, subjectsResult) {
+        const notesResponse = notesResult[0];
+        const subjectsResponse = subjectsResult[0];
+        if (notesResponse.success === false || subjectsResponse.success === false) {
+            showSaveStatus(notesResponse.error || subjectsResponse.error || 'Error occurred while loading notebook data.', true);
+            return;
         }
-    });
 
-    $.ajax({
-        url: '/api/subjects/',
-        method: 'GET',
-        dataType: 'json',
-        success: function (response) {
-            if (response.success === false) {
-                showSaveStatus(response.error || 'Error occurred while loading subjects.', true);
-                return;
-            }
+        notes = Array.isArray(notesResponse.data) ? notesResponse.data : [];
+        subjects = Array.isArray(subjectsResponse.subjects) ? subjectsResponse.subjects : [];
+        subjects.sort((a, b) => a.name.localeCompare(b.name, 'sl'));
 
-            // Populate the subjects array with the response data
-            subjects = Array.isArray(response.subjects) ? response.subjects : [];
-        }
+        const subjectSelect = document.getElementById('subjectSelect');
+        const subjectFilter = document.getElementById('notes-subject-filter');
+        subjects.forEach(subject => {
+            const option = document.createElement('option');
+            option.value = subject.id;
+            option.textContent = subject.name;
+            subjectSelect.appendChild(option);
+
+            const filterOption = option.cloneNode(true);
+            subjectFilter.appendChild(filterOption);
+        });
+
+        renderNotesList();
+        const requestedNote = notes.find(note => Number(note.id) === Number(noteId));
+        if (requestedNote) loadNote(requestedNote);
+        else if (noteId) loadNote(noteId);
+        else if (notes[0]) loadNote(notes[0]);
+        else showSaveStatus('Create new note', false);
+    }).fail(function (xhr) {
+        showSaveStatus(xhr.responseJSON?.error || 'Error occurred while loading notebook data.', true);
     });
 }
 
@@ -199,7 +193,8 @@ notesList.addEventListener('click', async event => {
 // Event listener for creating a new note
 document.getElementById('new-note').addEventListener('click', async () => {
     await saveCurrentNote();
-    const subject = subjects[0];
+    const selectedSubjectId = document.getElementById('notes-subject-filter').value;
+    const subject = subjects.find(item => String(item.id) === selectedSubjectId) || subjects[0];
     if (!subject) {
         showSaveStatus('First, create a subject', true);
         return;
@@ -250,9 +245,9 @@ photoInput.addEventListener('change', event => {
 noteEditor.addEventListener('input', scheduleSave);
 noteTitle.addEventListener('input', scheduleSave);
 document.getElementById('save-note').addEventListener('click', saveCurrentNote);
+document.getElementById('notes-subject-filter').addEventListener('change', renderNotesList);
 
 loadNotebook();
-allSubjectIds();
 
 // Function to remove all HTML tags except <p> and <br>
 function removeAllHTMLTagsExceptPAndBr(html) {
@@ -268,11 +263,31 @@ function removeAllHTMLTagsExceptPAndBr(html) {
 }
 
 // Function to generate a quiz based on the current note
+function setGenerationLoading(iconId, isLoading) {
+    const icon = document.getElementById(iconId);
+    const button = icon?.closest('button');
+    if (!icon || !button) return;
+
+    if (!icon.dataset.idleClass) icon.dataset.idleClass = icon.className;
+    icon.className = isLoading
+        ? 'bi bi-arrow-repeat mr-1 notebook-spinner'
+        : icon.dataset.idleClass;
+    button.disabled = isLoading;
+    button.setAttribute('aria-busy', String(isLoading));
+    button.classList.toggle('cursor-wait', isLoading);
+}
+
 function generateQuiz() {
+    if (!activeNote) {
+        showErrorModal('Save or select a note before generating a quiz.');
+        return;
+    }
+
     const topic = removeAllHTMLTagsExceptPAndBr(noteEditor.innerHTML);
     const difficulty = 'medium';
     const questionCount = 10;
 
+    setGenerationLoading('quiz-icon', true);
     $.ajax({
         url: '/api/quiz',
         method: 'POST',
@@ -293,6 +308,12 @@ function generateQuiz() {
             }
             const newQuiz = response.newQuiz;
             showSaveStatus('Quiz generated successfully', false);
+        },
+        error: function () {
+            showSaveStatus('Error occurred while generating the quiz.', true);
+        },
+        complete: function () {
+            setGenerationLoading('quiz-icon', false);
         }
     });
 }
@@ -304,6 +325,7 @@ function generateConnections() {
         return;
     }
 
+    setGenerationLoading('connections-icon', true);
     $.ajax({
         url: '/api/notebook/generate-connections',
         method: 'POST',
@@ -317,6 +339,12 @@ function generateConnections() {
             }
             
             showSaveStatus('Connections generated successfully', false);
+        },
+        error: function () {
+            showErrorModal('Error occurred while generating note connections.');
+        },
+        complete: function () {
+            setGenerationLoading('connections-icon', false);
         }
     });
 }

@@ -21,6 +21,14 @@
         #ink-canvas {
             touch-action: none;
         }
+
+        .notebook-spinner {
+            animation: notebook-spin 1s linear infinite;
+        }
+
+        @keyframes notebook-spin {
+            to { transform: rotate(360deg); }
+        }
     </style>
     <link rel="stylesheet" href="/mobile-nav.css">
 
@@ -96,25 +104,25 @@
                 </button>
             </nav>
                         <!-- LEGAL DOCUMENTS -->
-<div class="mt-auto pt-4">
-    <div class="flex justify-center gap-3 border-t border-slate-200 pt-3">
-        <a href="/legal/legal/privacy-policy.pdf"
-           target="_blank"
-           rel="noopener noreferrer"
-           class="text-xs text-slate-400 hover:text-blue-600">
-            Privacy Policy
-        </a>
+            <div class="mt-auto pt-4">
+                <div class="flex justify-center gap-3 border-t border-slate-200 pt-3">
+                    <a href="/legal/legal/privacy-policy.pdf"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-xs text-slate-400 hover:text-blue-600">
+                        Privacy Policy
+                    </a>
 
-        <span class="text-slate-300">|</span>
+                    <span class="text-slate-300">|</span>
 
-        <a href="/legal/legal/terms-of-service.pdf"
-           target="_blank"
-           rel="noopener noreferrer"
-           class="text-xs text-slate-400 hover:text-blue-600">
-            Terms of Service
-        </a>
-    </div>
-</div>
+                    <a href="/legal/legal/terms-of-service.pdf"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-xs text-slate-400 hover:text-blue-600">
+                        Terms of Service
+                    </a>
+                </div>
+            </div>
         </aside>
 
         <div id="center-content" class="min-w-0 w-full">
@@ -166,8 +174,8 @@
                         <span class="mx-1 h-7 w-px bg-slate-200"></span>
                         <button type="button" id="add-photo" class="h-9 rounded-lg border border-blue-200 bg-blue-50 px-3 text-sm font-semibold text-blue-700 transition hover:bg-blue-100"><i class="bi bi-camera mr-1"></i>Add Photo</button>
                         <input id="photo-input" class="hidden" type="file" accept="image/*" capture="environment" multiple>
-                        <button onclick="generateQuiz()" class="h-9 rounded-lg border border-blue-200 bg-blue-50 px-3 text-sm font-semibold text-blue-700 transition hover:bg-blue-100"><i class="bi bi-bar-chart mr-1"></i> Generate Quiz</button>
-                        <button onclick="generateConnections()" class="h-9 rounded-lg border border-blue-200 bg-blue-50 px-3 text-sm font-semibold text-blue-700 transition hover:bg-blue-100"><i class="bi bi-link mr-1"></i> Generate Connections</button>
+                        <button onclick="generateQuiz()" class="h-9 rounded-lg border border-blue-200 bg-blue-50 px-3 text-sm font-semibold text-blue-700 transition hover:bg-blue-100"><i class="bi bi-bar-chart mr-1" id="quiz-icon"></i> Generate Quiz</button>
+                        <button onclick="generateConnections()" class="h-9 rounded-lg border border-blue-200 bg-blue-50 px-3 text-sm font-semibold text-blue-700 transition hover:bg-blue-100"><i class="bi bi-link mr-1" id="connections-icon"></i> Generate Connections</button>
                     </div>
 <!-- 
                     <div id="drawing-tools" class="mt-3 hidden flex-wrap items-center gap-2 border-t border-slate-200 pt-3">
@@ -184,7 +192,11 @@
 
                 <div class="grid min-h-[calc(100vh-10.5rem)] bg-slate-100/80 xl:grid-cols-[190px_minmax(0,1fr)]">
                     <aside class="border-b border-slate-200 bg-white p-4 xl:border-b-0 xl:border-r">
-                        <div class="mb-3 flex items-center justify-between"><h2 class="text-sm font-bold text-slate-900">My Notes</h2><span id="note-count" class="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-500">3</span></div>
+                        <div class="mb-3 flex items-center justify-between"><h2 class="text-sm font-bold text-slate-900">My Notes</h2><span id="note-count" class="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-500">0</span></div>
+                        <label for="notes-subject-filter" class="mb-1 block text-xs font-medium text-slate-500">Filter by subject</label>
+                        <select id="notes-subject-filter" class="mb-3 w-full rounded-lg border border-slate-200 bg-white px-2 py-2 text-sm text-slate-700">
+                            <option value="">All subjects</option>
+                        </select>
                         <div id="notes-list" class="grid gap-2 sm:grid-cols-3 xl:grid-cols-1"></div>
                         <button type="button" id="quick-photo" class="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-blue-300 bg-blue-50 p-3 text-sm font-semibold text-blue-700 hover:bg-blue-100"><i class="bi bi-camera-fill"></i> Quick Photo</button>
                     </aside>
