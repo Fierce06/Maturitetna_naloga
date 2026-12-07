@@ -235,7 +235,6 @@ async function resetPasswordEmail(email, token) {
         return { sent: false, mode: 'console' };
     }
 
-    
     if (emailMode === 'resend') {
         if (!resend) {
             throw new Error('RESEND_API_KEY is missing.');

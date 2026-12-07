@@ -107,3 +107,7 @@ h1,h2,h3,p { margin-top:0; }
 }
 @media(max-width:360px) { .header-login {display:none;}.hero-copy h1 {font-size:49px;}.float-label-top {right:-7px;}.preview-subject small {display:none;}.preview-exam>small {display:none;}.preview-note-lines i:nth-child(3) {display:none;} }
 @media(prefers-reduced-motion:reduce) {html {scroll-behavior:auto;}*,*::before,*::after {transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important;}}
+
+/* Novi logotip (slika) */
+.brand-mark:has(img), .preview-logo:has(img) { background:none; overflow:hidden; padding:0; }
+.brand-mark img, .preview-logo img { display:block; width:100%; height:100%; object-fit:cover; }

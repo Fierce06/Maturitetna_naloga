@@ -1,4 +1,5 @@
-// Prikaz uporabniškega imena in urejanje profilne fotografije.
+
+// Display the username and edit the profile photo.
 document.addEventListener('DOMContentLoaded', function () {
     pripraviUporabniskiProfil();
 });
@@ -7,18 +8,18 @@ function pripraviUporabniskiProfil() {
     const elementiImena = document.querySelectorAll('#user-name');
     const profilneSlike = Array.from(document.querySelectorAll('img[alt="Profile Picture"]'));
 
-    // Če stran nima profila, ni treba izvajati preostale kode.
+    // If the page does not have a profile, the rest of the code does not need to run.
     if (elementiImena.length === 0 && profilneSlike.length === 0) {
         return;
     }
 
-    // Skupna CSS datoteka poskrbi za enak prikaz na vseh straneh.
+    // The shared CSS file ensures a consistent appearance across all pages.
     const css = document.createElement('link');
     css.rel = 'stylesheet';
     css.href = '/profile-avatar.css';
     document.head.appendChild(css);
 
-    // Spremenljivke za trenutno stanje urejanja fotografije.
+    // Variables for the current photo-editing state.
     const privzeteSlike = new Map();
     let prijavljen = false;
     let imaFotografijo = false;
@@ -34,7 +35,7 @@ function pripraviUporabniskiProfil() {
     let shranjevanje = false;
     let casovnikSporocila = null;
 
-    // Sliko v navigaciji spremenimo v gumb za urejanje profila.
+    // Turn the image in the navigation into a profile-editing button.
     profilneSlike.forEach(function (slika) {
         privzeteSlike.set(slika, slika.getAttribute('src'));
         slika.classList.add('sg-avatar-image');
@@ -57,7 +58,7 @@ function pripraviUporabniskiProfil() {
         gumb.addEventListener('click', odpriOkno);
     });
 
-    // Modalno okno ustvarimo enkrat in ga uporabimo za vse profilne slike.
+    // Create the modal once and use it for all profile pictures.
     const modal = document.createElement('div');
     modal.className = 'sg-photo-modal';
     modal.id = 'sg-photo-modal';
@@ -108,7 +109,7 @@ function pripraviUporabniskiProfil() {
         </section>`;
     document.body.appendChild(modal);
 
-    // Elemente modala poiščemo enkrat, da jih ne iščemo ob vsakem kliku.
+    // Find the modal elements once so we do not have to search for them on every click.
     const okno = modal.querySelector('.sg-photo-dialog');
     const prostorZaSliko = modal.querySelector('#sg-photo-stage');
     const platno = modal.querySelector('#sg-photo-canvas');
@@ -124,14 +125,14 @@ function pripraviUporabniskiProfil() {
     const gumbShrani = modal.querySelector('#sg-photo-save');
     const gumbOdstrani = modal.querySelector('#sg-photo-remove');
 
-    // Kratko obvestilo po uspešnem shranjevanju ali odstranitvi.
+    // Brief notification after a successful save or removal.
     const obvestilo = document.createElement('div');
     obvestilo.className = 'sg-photo-toast';
     obvestilo.hidden = true;
     obvestilo.setAttribute('role', 'status');
     document.body.appendChild(obvestilo);
 
-    // Izpis informacij oziroma napak znotraj modalnega okna.
+    // Display information or errors inside the modal.
     function prikaziSporocilo(besedilo, tip) {
         sporocilo.textContent = besedilo;
         sporocilo.className = 'sg-photo-notice' + (tip ? ` is-${tip}` : '');
@@ -147,14 +148,14 @@ function pripraviUporabniskiProfil() {
         }, 3500);
     }
 
-    // Prikaz fotografije v vseh navigacijah na strani.
+    // Display the photo in all navigation bars on the page.
     function posodobiProfilneSlike(url) {
         profilneSlike.forEach(function (slika) {
             slika.src = url || privzeteSlike.get(slika);
         });
     }
 
-    // Odpremo modal in ponastavimo morebitno prejšnje urejanje.
+    // Open the modal and reset any previous editing state.
     function odpriOkno() {
         prejsnjiFokus = document.activeElement;
         izbranaSlika = null;
@@ -204,7 +205,7 @@ function pripraviUporabniskiProfil() {
         }
     }
 
-    // Omejimo premikanje tako, da izrez ne vsebuje praznega prostora.
+    // Restrict movement so the crop does not contain any empty space.
     function omejiPremik() {
         if (!izbranaSlika) {
             return;
@@ -225,7 +226,7 @@ function pripraviUporabniskiProfil() {
         premikY = Math.max(-maksimalniY, Math.min(maksimalniY, premikY));
     }
 
-    // Fotografijo narišemo na platno z izrezom velikosti 512 × 512.
+    // Draw the photo on the canvas with a 512 × 512 crop.
     function narisiIzrez() {
         if (!izbranaSlika) {
             return;
@@ -249,7 +250,7 @@ function pripraviUporabniskiProfil() {
         kontekst.drawImage(izbranaSlika, x, y, sirina, visina);
     }
 
-    // Preverimo format, velikost in dimenzije datoteke.
+    // Check the file format, size, and dimensions.
     function naloziDatoteko(datoteka) {
         if (!prijavljen) {
             prikaziSporocilo('Log in to upload a profile photo.', 'error');
@@ -308,7 +309,7 @@ function pripraviUporabniskiProfil() {
         slika.src = zacasniUrl;
     }
 
-    // Zaklep gumbov med pošiljanjem zahtevka, da ne nastanejo dvojni vnosi.
+    // Disable the buttons while sending the request to prevent duplicate submissions.
     function nastaviShranjevanje(vrednost) {
         shranjevanje = vrednost;
         gumbShrani.disabled = vrednost || !izbranaSlika;
@@ -322,7 +323,7 @@ function pripraviUporabniskiProfil() {
         }
     }
 
-    // Pošiljanje obrezane fotografije na Node.js strežnik.
+    // Send the cropped photo to the Node.js server.
     async function shraniFotografijo() {
         if (!izbranaSlika || shranjevanje || !prijavljen) {
             return;
@@ -358,7 +359,7 @@ function pripraviUporabniskiProfil() {
         }
     }
 
-    // Brisanje fotografije na strežniku in vrnitev na privzeto sliko.
+    // Delete the photo from the server and restore the default image.
     async function odstraniFotografijo() {
         if (!imaFotografijo || shranjevanje || !prijavljen) {
             return;
@@ -387,7 +388,7 @@ function pripraviUporabniskiProfil() {
         }
     }
 
-    // Izbira datoteke, povleci in spusti ter povečava fotografije.
+    // File selection, drag and drop, and photo zoom.
     gumbIzberi.addEventListener('click', function () {
         vnosDatoteke.click();
     });
@@ -421,7 +422,7 @@ function pripraviUporabniskiProfil() {
         narisiIzrez();
     });
 
-    // Premikanje izreza deluje z miško in na zaslonu na dotik.
+    // Moving the crop works with both a mouse and a touch screen.
     platno.addEventListener('pointerdown', function (dogodek) {
         if (!izbranaSlika) {
             return;
@@ -451,7 +452,7 @@ function pripraviUporabniskiProfil() {
         });
     });
 
-    // Gumbi za shranjevanje, odstranjevanje in zapiranje modalnega okna.
+    // Buttons for saving, removing, and closing the modal.
     gumbShrani.addEventListener('click', shraniFotografijo);
     gumbOdstrani.addEventListener('click', odstraniFotografijo);
 
@@ -461,7 +462,7 @@ function pripraviUporabniskiProfil() {
         }
     });
 
-    // Modal zapremo z Escape; tipka Tab ostane znotraj okna.
+    // Close the modal with Escape; keep the Tab key focus inside the window.
     document.addEventListener('keydown', function (dogodek) {
         if (modal.hidden) {
             return;
@@ -498,7 +499,7 @@ function pripraviUporabniskiProfil() {
         }
     });
 
-    // Ko se stran naloži, preverimo prijavo, ime in obstoječo fotografijo.
+    // When the page loads, check the login status, username, and existing photo.
     async function naloziProfil() {
         try {
             const odgovor = await fetch('/api/auth/me');
@@ -535,19 +536,19 @@ function pripraviUporabniskiProfil() {
     naloziProfil();
 }
 
-// Obstoječa funkcija za odjavo ostane enaka kot v originalnem projektu.
+// The existing logout function remains unchanged from the original project.
 function logout() {
     $.ajax({
-        // Kam se zahteva pošlje
+        // Where the request is sent
         url: '/api/auth/logout',
-        // Tip zahteve
+        // Request method
         method: 'POST',
 
         success: function (odgovor) {
             window.location = '/login';
         },
         error: function (xhr) {
-            // Tukaj dobiš 409, 400, 500 status kode
+            // Here you receive 409, 400, and 500 status codes
             const msg = xhr.responseJSON?.error || `Napaka: ${xhr.status} ${xhr.statusText}`;
             $('#admin-error').text(`${msg}`);
             $('.admin-success').hide();
