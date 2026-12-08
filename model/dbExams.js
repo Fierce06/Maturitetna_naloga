@@ -6,7 +6,7 @@ const client = require('./db');
  * @returns 
  */
 module.exports.getAllExams = async function(user_id) {
-    const query = 'SELECT * FROM exams WHERE user_id = ?';
+    const query = 'SELECT e.*, s.color FROM exams e JOIN subjects s ON e.subject_id = s.id WHERE e.user_id = ?';
     const [rows] = await client.query(query, [user_id]);
     return rows;
 };

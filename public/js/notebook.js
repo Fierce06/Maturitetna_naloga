@@ -36,6 +36,7 @@ function renderNotesList() {
 
     const subjectNames = new Map(subjects.map(subject => [String(subject.id), subject.name]));
     const groups = new Map();
+    // Group notes by subject ID
     visibleNotes.forEach(note => {
         const subjectId = String(note.subject_id);
         if (!groups.has(subjectId)) groups.set(subjectId, []);
@@ -43,15 +44,25 @@ function renderNotesList() {
     });
 
     [...groups.entries()]
+        // Sort subjects by name and render notes for each subject
         .sort((a, b) => (subjectNames.get(a[0]) || '').localeCompare(subjectNames.get(b[0]) || '', 'sl'))
+        // Sort subjects by name and render notes for each subject
         .forEach(([subjectId, subjectNotes]) => {
             const heading = document.createElement('h3');
             heading.className = 'px-1 pt-2 text-xs font-bold uppercase tracking-wide text-slate-500';
             heading.textContent = subjectNames.get(subjectId) || 'Unknown subject';
             notesList.appendChild(heading);
+            // Load study materials for the subject if not already loaded
+            if (!loadedStudyMaterials.has(subjectId)) {
+                loadedStudyMaterials.add(subjectId);
+                loadAllStudyMaterials(subjectId);
+            }
 
+            // Sort notes by updated_at in descending order and render them
             subjectNotes
+                // Sort notes by updated_at in descending order
                 .sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at))
+                // Style each note button based on whether it is the active note
                 .forEach(note => {
                     const button = document.createElement('button');
                     button.type = 'button';
@@ -67,6 +78,46 @@ function renderNotesList() {
                     notesList.appendChild(button);
                 });
         });
+}
+
+// Function to fetch and display all exams for the current user
+const loadedStudyMaterials = new Set();
+function loadAllStudyMaterials(subjectId) {
+    $.ajax({
+        url: '/api/subjects/' + subjectId + '/materials',
+        method: 'GET',
+        dataType: 'json',
+        success: function (response) {
+            if (!response.success) {
+                showSaveStatus(response.error || 'Error occurred while loading study materials.', true);
+                return;
+            }
+
+            if (response.data && response.data.length > 0) {
+                response.data.forEach(material => {
+                    const listItem = document.createElement('p');
+                    listItem.textContent = material.original_name;
+
+                    listItem.className = `
+                        px-3 py-2
+                        text-xs font-medium text-slate-700
+                        bg-white border border-slate-200
+                        rounded-lg shadow-sm
+                        hover:bg-indigo-50 hover:border-indigo-300
+                        hover:text-indigo-700
+                        hover:shadow-md hover:cursor-pointer
+                        transition-all duration-200
+                        flex items-center gap-2
+                    `;
+
+                    notesList.appendChild(listItem);
+                });
+            } else {
+                const studyMaterialsList = document.getElementById('study-materials-list');
+                studyMaterialsList.innerHTML = '<li class="text-sm text-slate-500 italic px-3 py-4">No study materials available.</li>';
+            }
+        }
+    });
 }
 
 // Function to load a specific note into the editor
@@ -219,33 +270,16 @@ document.getElementById('new-note').addEventListener('click', async () => {
     });
 });
 
-// Event listeners for photo input and quick photo button
-document.getElementById('add-photo').addEventListener('click', () => photoInput.click());
-document.getElementById('quick-photo').addEventListener('click', () => photoInput.click());
-// Event listener for handling photo input changes and adding images to the note editor
-photoInput.addEventListener('change', event => {
-    // Loop through the selected files and read them as data URLs
-    [...event.target.files].forEach(file => {
-        const reader = new FileReader();
-        // When the file is loaded, create an image element and append it to the note editor
-        reader.addEventListener('load', () => {
-            const image = document.createElement('img');
-            image.src = reader.result;
-            image.alt = file.name;
-            image.className = 'w-full rounded-xl object-contain';
-            noteEditor.appendChild(image);
-            scheduleSave();
-        });
-        reader.readAsDataURL(file);
-    });
-    event.target.value = '';
-});
-
 // Event listeners for note editor and title input changes to schedule saving
 noteEditor.addEventListener('input', scheduleSave);
 noteTitle.addEventListener('input', scheduleSave);
 document.getElementById('save-note').addEventListener('click', saveCurrentNote);
-document.getElementById('notes-subject-filter').addEventListener('change', renderNotesList);
+document.getElementById('notes-subject-filter').addEventListener('change', changeSubject);
+
+function changeSubject() {
+    loadedStudyMaterials.clear();
+    renderNotesList();
+}
 
 loadNotebook();
 

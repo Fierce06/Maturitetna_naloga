@@ -120,14 +120,40 @@ function allExams() {
 
             response.exams.forEach(exam => {
                 const examElement = $(`
-                    <div class="flex flex-col gap-1 rounded-xl border border-slate-200 bg-white p-3 shadow-sm transition hover:shadow-md">
-                        <div class="flex items-center justify-between">
-                            <div class="flex items-center gap-3">
-                                <i class="bi bi-calendar text-slate-400"></i>
-                                <h1 class="text-md font-semibold text-slate-900">${exam.title}</h1>
+                    <div class="group relative overflow-hidden rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-lg">
+
+                        <div class="flex items-center justify-between gap-4">
+
+                            <div class="flex min-w-0 items-center gap-3">
+
+                                <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 transition-colors group-hover:bg-indigo-100">
+                                    <i class="bi bi-calendar-event text-xl text-[${exam.color}]"></i>
+                                </div>
+
+                                <div class="min-w-0">
+                                    <h2 class="truncate text-sm font-semibold text-slate-800">
+                                        ${exam.title}
+                                    </h2>
+                                    <p class="mt-1 text-xs text-slate-400">
+                                        Scheduled examination
+                                    </p>
+                                </div>
+
                             </div>
-                            <span class="text-sm text-slate-500">${new Date(exam.date).toLocaleDateString()}</span>
+
+                            <div class="shrink-0 rounded-lg bg-slate-50 px-3 py-2 text-right">
+                                <p class="text-xs font-medium text-slate-400">EXAM DATE</p>
+                                <p class="mt-0.5 text-sm font-semibold text-[${exam.color}]">
+                                    ${new Date(exam.date).toLocaleDateString(undefined, {
+                                        day: '2-digit',
+                                        month: 'short',
+                                        year: 'numeric'
+                                    })}
+                                </p>
+                            </div>
+
                         </div>
+
                     </div>
                 `);
 

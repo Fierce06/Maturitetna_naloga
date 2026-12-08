@@ -122,6 +122,22 @@ function allQuizzes() {
                 return;
             }
 
+            if (!data.quizzes || data.quizzes.length === 0) {
+                studySubjectsList.innerHTML = `
+                        <div class="rounded-xl border border-dashed border-slate-300
+                                    bg-slate-50 p-10 text-center">
+                            <p class="font-medium text-slate-700">
+                                You don't have any quizzes yet.
+                            </p>
+                            <a href="/quizzes"
+                            class="mt-3 inline-block text-sm font-medium text-blue-600">
+                                Add a quiz.
+                            </a>
+                        </div>
+                    `;
+                return;
+            }
+
             const maxQuizzesToShow = 6; // Limit the number of quizzes to show
 
             // If there are subjects, fetch quizzes and display them
