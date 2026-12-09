@@ -7,64 +7,64 @@
 */
 
 document.addEventListener('DOMContentLoaded', function () {
-    pripraviMobilniMeni();
-    pripraviPrikazFunkcij();
+    setupMobileMenu();
+    setupFeatureShowcase();
 });
 
 
 // Opening and closing the mobile navigation menu.
-function pripraviMobilniMeni() {
-    const gumb = document.getElementById('mobileMenuButton');
-    const meni = document.getElementById('mobileMenu');
+function setupMobileMenu() {
+    const button = document.getElementById('mobileMenuButton');
+    const menu = document.getElementById('mobileMenu');
 
-    if (!gumb || !meni) {
+    if (!button || !menu) {
         return;
     }
 
-    function nastaviStanjeMenija(odprt) {
-        meni.hidden = !odprt;
-        gumb.setAttribute('aria-expanded', String(odprt));
-        gumb.setAttribute('aria-label', odprt ? 'Close menu' : 'Open menu');
-        gumb.querySelector('i').className = odprt ? 'bi bi-x-lg' : 'bi bi-list';
+    function setMenuState(isOpen) {
+        menu.hidden = !isOpen;
+        button.setAttribute('aria-expanded', String(isOpen));
+        button.setAttribute('aria-label', isOpen ? 'Close menu' : 'Open menu');
+        button.querySelector('i').className = isOpen ? 'bi bi-x-lg' : 'bi bi-list';
     }
 
-    gumb.addEventListener('click', function () {
-        nastaviStanjeMenija(meni.hidden);
+    button.addEventListener('click', function () {
+        setMenuState(menu.hidden);
     });
 
-    meni.querySelectorAll('a').forEach(function (povezava) {
-        povezava.addEventListener('click', function () {
-            nastaviStanjeMenija(false);
+    menu.querySelectorAll('a').forEach(function (link) {
+        link.addEventListener('click', function () {
+            setMenuState(false);
         });
     });
 
-    document.addEventListener('keydown', function (dogodek) {
-        if (dogodek.key === 'Escape' && !meni.hidden) {
-            nastaviStanjeMenija(false);
-            gumb.focus();
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && !menu.hidden) {
+            setMenuState(false);
+            button.focus();
         }
     });
 
-    document.addEventListener('click', function (dogodek) {
-        if (!meni.hidden && !meni.contains(dogodek.target) && !gumb.contains(dogodek.target)) {
-            nastaviStanjeMenija(false);
+    document.addEventListener('click', function (event) {
+        if (!menu.hidden && !menu.contains(event.target) && !button.contains(event.target)) {
+            setMenuState(false);
         }
     });
 
     window.addEventListener('resize', function () {
         if (window.innerWidth > 600) {
-            nastaviStanjeMenija(false);
+            setMenuState(false);
         }
     });
 }
 
 
 // Example content for the three existing modules.
-function pridobiPrimerFunkcije(ime) {
-    if (ime === 'knowledge') {
+function getFeatureExample(featureName) {
+    if (featureName === 'knowledge') {
         return {
-            naslov: 'Knowledge Graph',
-            vsebina: `
+            title: 'Knowledge Graph',
+            content: `
                 <div class="demo-knowledge">
                     <svg viewBox="0 0 520 290" role="img" aria-label="Example of connected notes about physics">
                         <line class="graph-line" x1="260" y1="139" x2="133" y2="66" />
@@ -88,10 +88,10 @@ function pridobiPrimerFunkcije(ime) {
         };
     }
 
-    if (ime === 'exams') {
+    if (featureName === 'exams') {
         return {
-            naslov: 'Exam planning',
-            vsebina: `
+            title: 'Exam planning',
+            content: `
                 <div class="demo-exams">
                     <div class="exam-highlight">
                         <div class="exam-day"><strong>24</strong><small>NOV</small></div>
@@ -105,8 +105,8 @@ function pridobiPrimerFunkcije(ime) {
     }
 
     return {
-        naslov: 'Notebook',
-        vsebina: `
+        title: 'Notebook',
+        content: `
             <div class="demo-notebook">
                 <div class="demo-document-label"><i class="bi bi-file-earmark-text" aria-hidden="true"></i> Physics / My notes</div>
                 <h3>Newton's Laws</h3>
@@ -120,55 +120,55 @@ function pridobiPrimerFunkcije(ime) {
 
 
 // Display the sample screen of the selected module when a tab is clicked.
-function pripraviPrikazFunkcij() {
-    const zavihki = Array.from(document.querySelectorAll('.showcase-tab'));
-    const okvir = document.getElementById('feature-panel');
-    const naslov = document.getElementById('featureWindowTitle');
-    const vsebina = document.getElementById('featureWindowContent');
+function setupFeatureShowcase() {
+    const tabs = Array.from(document.querySelectorAll('.showcase-tab'));
+    const featurePanel = document.getElementById('feature-panel');
+    const title = document.getElementById('featureWindowTitle');
+    const content = document.getElementById('featureWindowContent');
 
-    if (!zavihki.length || !okvir || !naslov || !vsebina) {
+    if (!tabs.length || !featurePanel || !title || !content) {
         return;
     }
 
-    function prikaziFunkcijo(gumb) {
-        const primer = pridobiPrimerFunkcije(gumb.dataset.feature);
+    function showFeature(button) {
+        const example = getFeatureExample(button.dataset.feature);
 
-        zavihki.forEach(function (zavihek) {
-            const izbran = zavihek === gumb;
-            zavihek.classList.toggle('is-selected', izbran);
-            zavihek.setAttribute('aria-selected', String(izbran));
-            zavihek.tabIndex = izbran ? 0 : -1;
+        tabs.forEach(function (tab) {
+            const isSelected = tab === button;
+            tab.classList.toggle('is-selected', isSelected);
+            tab.setAttribute('aria-selected', String(isSelected));
+            tab.tabIndex = isSelected ? 0 : -1;
         });
 
-        naslov.textContent = primer.naslov;
-        vsebina.innerHTML = primer.vsebina;
-        okvir.setAttribute('aria-labelledby', gumb.id);
+        title.textContent = example.title;
+        content.innerHTML = example.content;
+        featurePanel.setAttribute('aria-labelledby', button.id);
     }
 
-    zavihki.forEach(function (gumb, indeks) {
-        gumb.addEventListener('click', function () {
-            prikaziFunkcijo(gumb);
+    tabs.forEach(function (button, currentIndex) {
+        button.addEventListener('click', function () {
+            showFeature(button);
         });
 
         // The selected tabs can also be navigated using the keyboard.
-        gumb.addEventListener('keydown', function (dogodek) {
-            let naslednjiIndeks = indeks;
+        button.addEventListener('keydown', function (event) {
+            let nextIndex = currentIndex;
 
-            if (dogodek.key === 'ArrowRight') {
-                naslednjiIndeks = (indeks + 1) % zavihki.length;
-            } else if (dogodek.key === 'ArrowLeft') {
-                naslednjiIndeks = (indeks + zavihki.length - 1) % zavihki.length;
-            } else if (dogodek.key === 'Home') {
-                naslednjiIndeks = 0;
-            } else if (dogodek.key === 'End') {
-                naslednjiIndeks = zavihki.length - 1;
+            if (event.key === 'ArrowRight') {
+                nextIndex = (currentIndex + 1) % tabs.length;
+            } else if (event.key === 'ArrowLeft') {
+                nextIndex = (currentIndex + tabs.length - 1) % tabs.length;
+            } else if (event.key === 'Home') {
+                nextIndex = 0;
+            } else if (event.key === 'End') {
+                nextIndex = tabs.length - 1;
             } else {
                 return;
             }
 
-            dogodek.preventDefault();
-            prikaziFunkcijo(zavihki[naslednjiIndeks]);
-            zavihki[naslednjiIndeks].focus();
+            event.preventDefault();
+            showFeature(tabs[nextIndex]);
+            tabs[nextIndex].focus();
         });
     });
 }

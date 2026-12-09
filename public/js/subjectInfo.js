@@ -179,7 +179,7 @@ $(document).ready(function () {
     $("#subjectForm").on("submit", function (e) {
         e.preventDefault();
 
-        const podatki = {
+        const subjectData = {
             name: subjectName.value.trim(),
             description: subjectDescription.value.trim(),
             color: selectedColor,
@@ -190,7 +190,7 @@ $(document).ready(function () {
             url: "/api/subjects/" + subjectId,
             method: "PATCH",
             contentType: "application/json",
-            data: JSON.stringify(podatki),
+            data: JSON.stringify(subjectData),
 
             success: function (response) {
                 if (!response.success) {

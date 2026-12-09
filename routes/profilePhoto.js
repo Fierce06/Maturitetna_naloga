@@ -6,8 +6,8 @@ const crypto = require('crypto');
 const router = express.Router();
 
 // Map the profile pictures directory and set the maximum allowed file size for uploads.
-const mapaFotografij = path.join(__dirname, '..', 'uploads', 'profile-pictures');
-const najvecjaVelikost = 1.5 * 1024 * 1024;
+const photosDirectory = path.join(__dirname, '..', 'uploads', 'profile-pictures');
+const maxFileSize = 1.5 * 1024 * 1024;
 
 // Access to profile photo routes requires an active session with a valid user ID.
 router.use(function (req, res, next) {
@@ -22,22 +22,22 @@ router.use(function (req, res, next) {
 });
 
 // Return the file path for a user's profile photo.
-function potDoFotografije(userId) {
-    return path.join(mapaFotografij, `${Number(userId)}.jpg`);
+function getPhotoPath(userId) {
+    return path.join(photosDirectory, `${Number(userId)}.jpg`);
 }
 
 // Check if the authenticated user has a profile photo and return its URL if it exists.
 router.get('/status', async function (req, res) {
     try {
-        await fs.promises.access(potDoFotografije(req.session.userId));
+        await fs.promises.access(getPhotoPath(req.session.userId));
 
         return res.json({
             success: true,
             hasPhoto: true,
             photoUrl: '/api/profile-photo/image'
         });
-    } catch (napaka) {
-        if (napaka.code === 'ENOENT') {
+    } catch (error) {
+        if (error.code === 'ENOENT') {
             return res.json({
                 success: true,
                 hasPhoto: false,
@@ -45,7 +45,7 @@ router.get('/status', async function (req, res) {
             });
         }
 
-        console.error('Error checking profile photo:', napaka);
+        console.error('Error checking profile photo:', error);
 
         return res.status(500).json({
             success: false,
@@ -60,9 +60,9 @@ router.get('/image', function (req, res) {
     res.set('X-Content-Type-Options', 'nosniff');
     res.type('jpeg');
 
-    res.sendFile(potDoFotografije(req.session.userId), function (napaka) {
-        if (napaka && !res.headersSent) {
-            const status = napaka.code === 'ENOENT' ? 404 : 500;
+    res.sendFile(getPhotoPath(req.session.userId), function (error) {
+        if (error && !res.headersSent) {
+            const status = error.code === 'ENOENT' ? 404 : 500;
             return res.status(status).end();
         }
     });
@@ -80,9 +80,9 @@ router.get('/image/:userId', function (req, res) {
     res.set('X-Content-Type-Options', 'nosniff');
     res.type('jpeg');
 
-    res.sendFile(potDoFotografije(userId), function (napaka) {
-        if (napaka && !res.headersSent) {
-            const status = napaka.code === 'ENOENT' ? 404 : 500;
+    res.sendFile(getPhotoPath(userId), function (error) {
+        if (error && !res.headersSent) {
+            const status = error.code === 'ENOENT' ? 404 : 500;
             return res.status(status).end();
         }
     });
@@ -100,61 +100,61 @@ router.post('/', async function (req, res) {
     }
 
     // Check if the uploaded image is a valid base64-encoded JPEG.
-    const ujemanje = /^data:image\/jpeg;base64,([A-Za-z0-9+/]+={0,2})$/.exec(imageData);
+    const match = /^data:image\/jpeg;base64,([A-Za-z0-9+/]+={0,2})$/.exec(imageData);
 
-    if (!ujemanje) {
+    if (!match) {
         return res.status(400).json({
             success: false,
             error: 'Unsupported image format.'
         });
     }
 
-    const vsebina = Buffer.from(ujemanje[1], 'base64');
+    const imageBuffer = Buffer.from(match[1], 'base64');
 
     // Check if the image is a valid JPEG by verifying its magic numbers and size.
-    const jeJpg = vsebina.length >= 100 &&
-        vsebina[0] === 0xff &&
-        vsebina[1] === 0xd8 &&
-        vsebina[2] === 0xff &&
-        vsebina[vsebina.length - 2] === 0xff &&
-        vsebina[vsebina.length - 1] === 0xd9;
+    const isJpeg = imageBuffer.length >= 100 &&
+        imageBuffer[0] === 0xff &&
+        imageBuffer[1] === 0xd8 &&
+        imageBuffer[2] === 0xff &&
+        imageBuffer[imageBuffer.length - 2] === 0xff &&
+        imageBuffer[imageBuffer.length - 1] === 0xd9;
 
-    if (!jeJpg || vsebina.length > najvecjaVelikost) {
+    if (!isJpeg || imageBuffer.length > maxFileSize) {
         return res.status(400).json({
             success: false,
             error: 'Please select a valid image up to 5 MB.'
         });
     }
 
-    let zacasnaPot;
+    let tempPath;
 
     try {
         // Create the profile pictures directory if it doesn't exist, then write the uploaded image to a temporary file before renaming it to the final destination.
-        await fs.promises.mkdir(mapaFotografij, { recursive: true });
+        await fs.promises.mkdir(photosDirectory, { recursive: true });
 
-        const nakljucnoIme = crypto.randomBytes(8).toString('hex');
-        zacasnaPot = path.join(mapaFotografij, `.${req.session.userId}-${nakljucnoIme}.tmp`);
+        const randomName = crypto.randomBytes(8).toString('hex');
+        tempPath = path.join(photosDirectory, `.${req.session.userId}-${randomName}.tmp`);
 
-        await fs.promises.writeFile(zacasnaPot, vsebina, {
+        await fs.promises.writeFile(tempPath, imageBuffer, {
             flag: 'wx',
             mode: 0o600
         });
 
-        await fs.promises.rename(zacasnaPot, potDoFotografije(req.session.userId));
+        await fs.promises.rename(tempPath, getPhotoPath(req.session.userId));
 
         return res.json({
             success: true,
             photoUrl: '/api/profile-photo/image'
         });
-    } catch (napaka) {
+    } catch (error) {
         // If a temporary file was created, attempt to delete it. Log the error and return a 500 response if the upload fails.
-        if (zacasnaPot) {
-            await fs.promises.unlink(zacasnaPot).catch(function () {
+        if (tempPath) {
+            await fs.promises.unlink(tempPath).catch(function () {
                 // Ignore errors when trying to delete the temporary file.
             });
         }
 
-        console.error('Error saving profile photo:', napaka);
+        console.error('Error saving profile photo:', error);
 
         return res.status(500).json({
             success: false,
@@ -166,15 +166,15 @@ router.post('/', async function (req, res) {
 // Handle profile photo deletion. If the photo doesn't exist, return a success response. Log any errors and return a 500 response if the deletion fails.
 router.delete('/', async function (req, res) {
     try {
-        await fs.promises.unlink(potDoFotografije(req.session.userId));
+        await fs.promises.unlink(getPhotoPath(req.session.userId));
 
         return res.json({ success: true });
-    } catch (napaka) {
-        if (napaka.code === 'ENOENT') {
+    } catch (error) {
+        if (error.code === 'ENOENT') {
             return res.json({ success: true });
         }
 
-        console.error('Error deleting profile photo:', napaka);
+        console.error('Error deleting profile photo:', error);
 
         return res.status(500).json({
             success: false,

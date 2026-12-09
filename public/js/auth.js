@@ -130,12 +130,12 @@ $(document).ready(function () {
     //     };
 
     //     $.ajax({
-    //         // Kam se zahteva pošlje
+    //         // Where the request is sent
     //         url: '/api/auth/changePassword',
-    //         // Tip zahteve
+    //         // Request method
     //         method: 'POST',
-    //         contentType: 'application/json', // Poveži strežniku format
-    //         data: JSON.stringify(data), // Pretvori objekt v JSON
+    //         contentType: 'application/json', // Tell the server the data format
+    //         data: JSON.stringify(data), // Convert the object to JSON
 
     //         success: function (response) {
     //             if (!response.success) {
@@ -148,7 +148,7 @@ $(document).ready(function () {
     //             $('#sporocilo').html(`<div class="alert alert-success">Uspešno spremenjeno!</div>`);
     //         },
     //         error: function (xhr) {
-    //             // Tukaj dobiš 409, 400, 500 status kode
+    //             // Here you receive 409, 400 and 500 status codes
     //             const msg = xhr.responseJSON?.error || `Napaka: ${xhr.status} ${xhr.statusText}`;
     //             $('#sporocilo').html(`<div class="alert alert-danger">${msg}</div>`);
     //         }

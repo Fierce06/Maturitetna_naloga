@@ -1,7 +1,7 @@
 /* ===========================================================
-   STUDYGRAPH - MOBILNA NAVIGACIJA
-   Na telefonih pokažemo štiri gumbe in razširljiv meni.
-   Na večjih zaslonih obstoječo navigacijo ohranimo.
+   STUDYGRAPH - MOBILE NAVIGATION
+   On phones, we show four buttons and an expandable menu.
+   On larger screens, the existing navigation stays unchanged.
    =========================================================== */
 
 .sg-mobile-bottom-nav,
@@ -11,7 +11,7 @@
 }
 
 @media (max-width: 767px) {
-    /* Glavni okvir se raztegne čez širino telefona. */
+    /* The main layout stretches across the full phone width. */
     body.sg-mobile-layout > div:first-of-type {
         display: flex !important;
         flex-direction: column !important;
@@ -21,17 +21,17 @@
         padding: 12px 12px calc(108px + env(safe-area-inset-bottom, 0px)) !important;
     }
 
-    /* Tudi samostojna stran Quiz pusti prostor za spodnjo navigacijo. */
+    /* The standalone Quiz page also leaves room for the bottom navigation. */
     body.sg-mobile-nav-active:not(.sg-mobile-layout) {
         padding-bottom: calc(105px + env(safe-area-inset-bottom, 0px)) !important;
     }
 
-    /* Profil je zdaj v spodnji navigaciji, zato zgornje vrstice na telefonu ne potrebujemo. */
+    /* The profile is now in the bottom navigation, so the top bar is not needed on phones. */
     body.sg-mobile-layout > div:first-of-type > aside:first-of-type {
         display: none !important;
     }
 
-    /* Zgoraj ostane samo kompaktna profilna vrstica. */
+    /* Only a compact profile row stays at the top. */
     body.sg-mobile-layout > div:first-of-type > aside:first-of-type {
         width: 100% !important;
         max-width: none !important;
@@ -70,7 +70,7 @@
         max-width: none !important;
     }
 
-    /* Na Notebooku ne dovolimo, da dolga orodna vrstica razširi cel zaslon. */
+    /* On the Notebook page, the long toolbar must not widen the whole screen. */
     body.sg-mobile-layout #notebook-view {
         min-width: 0 !important;
         min-height: 0 !important;
@@ -85,7 +85,7 @@
         min-height: 65dvh !important;
     }
 
-    /* Orodja v Notebooku so na telefonu na eni vodoravno drsljivi vrstici. */
+    /* On phones, the Notebook tools sit in a single horizontally scrollable row. */
     body.sg-mobile-layout #notebook-view [aria-label="Orodna vrstica urejevalnika"] {
         display: flex !important;
         flex-wrap: nowrap !important;
@@ -100,7 +100,7 @@
         flex-shrink: 0;
     }
 
-    /* Štirje glavni gumbi so stalno dosegljivi s palcem. */
+    /* The four main buttons are always within thumb reach. */
     .sg-mobile-bottom-nav {
         position: fixed;
         z-index: 9997;
@@ -156,7 +156,7 @@
         color: #245ef0;
     }
 
-    /* Mobilni profil uporablja isti gumb in modal kot namizna profilna fotografija. */
+    /* The mobile profile uses the same button and modal as the desktop profile photo. */
     .sg-mobile-profile-tab {
         position: relative;
         padding: 0;
@@ -207,7 +207,7 @@
         outline-offset: 2px;
     }
 
-    /* Koledar mora takoj uporabiti sedem enako širokih stolpcev. */
+    /* The calendar must immediately use seven equally wide columns. */
     body.sg-mobile-layout #calendar {
         display: grid !important;
         width: 100%;
@@ -232,7 +232,7 @@
         text-align: center;
     }
 
-    /* Na strani Exams so trije kazalniki znotraj ene skupne kartice. */
+    /* On the Exams page, the three indicators sit inside one shared card. */
     body.page-exam .sg-exam-stats {
         display: grid !important;
         grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
@@ -283,7 +283,7 @@
         font-size: 12px !important;
     }
 
-    /* Naslov predmetov je nad tremi enako visokimi gumbi. */
+    /* The subjects heading sits above three equally tall buttons. */
     body.page-subjects .sg-subject-toolbar {
         display: flex !important;
         flex-direction: column !important;
@@ -328,7 +328,7 @@
         outline-offset: 2px;
     }
 
-    /* Polprosojno ozadje, ki se pojavi ob odpiranju More. */
+    /* Semi-transparent backdrop that appears when More is opened. */
     .sg-mobile-menu-backdrop {
         position: fixed;
         z-index: 9995;
@@ -341,7 +341,7 @@
         transition: opacity 220ms ease, visibility 220ms ease;
     }
 
-    /* Spodnji razširljivi meni. */
+    /* Expandable bottom menu. */
     .sg-mobile-more-menu {
         position: fixed;
         z-index: 9996;

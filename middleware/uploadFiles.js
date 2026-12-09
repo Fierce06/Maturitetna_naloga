@@ -10,15 +10,15 @@ const storage = multer.diskStorage({
         fs.mkdir(materialsDirectory, { recursive: true }, error => cb(error, materialsDirectory));
     },
     filename: (req, file, cb) => {
-        // Končnica datoteke
+        // File extension
         const ext = path.extname(file.originalname).toLocaleLowerCase();
-        // Generiranje naključnega imena
+        // Generate a random file name
         const random = crypto.randomBytes(16).toString('hex');
         cb(null, random + ext)
     }
 });
 
-// Določi katere vrste datoteke so dovoljene
+// Define which file types are allowed
 const allowedMimes = new Set([
     'image/jpeg',
     'image/jpg',
