@@ -205,6 +205,12 @@
                             <div class="absolute inset-x-0 top-0 h-2 bg-gradient-to-r from-blue-500 via-indigo-500 to-violet-500"></div>
                             <div id="note-editor" contenteditable="true" spellcheck="true" data-placeholder="Začni pisati zapiske …" class="relative z-10 min-h-[560px] px-8 pb-8 pt-12 text-[16px] leading-8 text-slate-800 outline-none sm:px-14"></div>
                             <div id="photo-gallery" class="relative z-10 grid gap-4 px-8 pb-12 sm:grid-cols-2 sm:px-14" aria-live="polite"></div>
+                            <div id="study-material-preview" class="hidden">
+                                <img id="study-material-image"
+                                    src=""
+                                    alt="Study Material"
+                                    style="max-width: 100%; height: auto;">
+                            </div>
                             <canvas id="ink-canvas" class="pointer-events-none absolute inset-0 z-20 h-full w-full" aria-label="Površina za pisanje s pisalom"></canvas>
                         </div>
                     </div>

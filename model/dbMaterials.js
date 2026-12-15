@@ -2,7 +2,7 @@ const client = require('./db');
 
 module.exports.getSubjectMaterials = async function (subjectId, userId) {
     const [rows] = await client.query(
-        `SELECT id, original_name, file_type, file_size, created_at
+        `SELECT id, original_name, file_type, file_size, created_at, stored_name
          FROM materials
          WHERE subject_id = ? AND user_id = ?
          ORDER BY created_at DESC, id DESC`,

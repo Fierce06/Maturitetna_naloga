@@ -70,6 +70,37 @@ router.post('/', handleMaterialUpload, async (req, res) => {
     }
 });
 
+router.get('/:materialId/preview', async (req, res) => {
+    const materialId = Number(req.params.materialId);
+    if (!Number.isInteger(materialId) || materialId < 1) {
+        return res.status(400).json({ success: false, error: 'Invalid material ID' });
+    }
+
+    try {
+        const material = await dbMaterials.getSubjectMaterialById(
+            materialId,
+            req.subjectId,
+            req.session.userId
+        );
+        if (!material || !material.file_type.startsWith('image/')) {
+            return res.status(404).json({ success: false, error: 'Image material not found' });
+        }
+
+        const filePath = path.join(materialsDirectory, path.basename(material.stored_name));
+        res.sendFile(filePath, {
+            headers: { 'Content-Disposition': 'inline' }
+        }, error => {
+            if (error && !res.headersSent) {
+                console.error('Error previewing subject material:', error);
+                res.status(error.statusCode || 500).json({ success: false, error: 'Could not preview material.' });
+            }
+        });
+    } catch (error) {
+        console.error('Error fetching subject material preview:', error);
+        res.status(500).json({ success: false, error: 'Internal server error' });
+    }
+});
+
 router.get('/:materialId/download', async (req, res) => {
     const materialId = Number(req.params.materialId);
     if (!Number.isInteger(materialId) || materialId < 1) {

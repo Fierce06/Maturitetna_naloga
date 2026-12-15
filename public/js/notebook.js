@@ -48,15 +48,21 @@ function renderNotesList() {
         .sort((a, b) => (subjectNames.get(a[0]) || '').localeCompare(subjectNames.get(b[0]) || '', 'sl'))
         // Sort subjects by name and render notes for each subject
         .forEach(([subjectId, subjectNotes]) => {
+            // Create subject heading
             const heading = document.createElement('h3');
             heading.className = 'px-1 pt-2 text-xs font-bold uppercase tracking-wide text-slate-500';
             heading.textContent = subjectNames.get(subjectId) || 'Unknown subject';
             notesList.appendChild(heading);
-            // Load study materials for the subject if not already loaded
-            if (!loadedStudyMaterials.has(subjectId)) {
-                loadedStudyMaterials.add(subjectId);
-                loadAllStudyMaterials(subjectId);
-            }
+
+            // Create materials container
+            const materialsContainer = document.createElement('div');
+            materialsContainer.id = `materials-${subjectId}`;
+            materialsContainer.className = 'space-y-2 mb-3';
+            notesList.appendChild(materialsContainer);
+
+            // Load materials for this subject
+            loadedStudyMaterials.add(subjectId);
+            loadAllStudyMaterials(subjectId);
 
             // Sort notes by updated_at in descending order and render them
             subjectNotes
@@ -84,38 +90,61 @@ function renderNotesList() {
 const loadedStudyMaterials = new Set();
 function loadAllStudyMaterials(subjectId) {
     $.ajax({
-        url: '/api/subjects/' + subjectId + '/materials',
+        url: `/api/subjects/${encodeURIComponent(subjectId)}/materials`,
         method: 'GET',
         dataType: 'json',
+
         success: function (response) {
             if (!response.success) {
-                showSaveStatus(response.error || 'Error occurred while loading study materials.', true);
+                showSaveStatus(response.error || 'Error loading materials.', true);
                 return;
             }
 
-            if (response.data && response.data.length > 0) {
-                response.data.forEach(material => {
-                    const listItem = document.createElement('p');
-                    listItem.textContent = material.original_name;
+            // Find the container after the AJAX response arrives
+            const container = document.getElementById(`materials-${subjectId}`);
 
-                    listItem.className = `
-                        px-3 py-2
-                        text-xs font-medium text-slate-700
-                        bg-white border border-slate-200
-                        rounded-lg shadow-sm
-                        hover:bg-indigo-50 hover:border-indigo-300
-                        hover:text-indigo-700
-                        hover:shadow-md hover:cursor-pointer
-                        transition-all duration-200
-                        flex items-center gap-2
-                    `;
+            if (!container) return;
 
-                    notesList.appendChild(listItem);
+            container.innerHTML = '';
+
+            if (!response.data || response.data.length === 0) return;
+
+            [...response.data]
+                .sort((a, b) => a.original_name.localeCompare(b.original_name, 'sl'))
+                .forEach(material => {
+                    const button = document.createElement('button');
+                    button.type = 'button';
+                    button.className = 'w-full rounded-xl border border-slate-200 bg-white p-3 text-left transition hover:border-blue-200 hover:bg-slate-50';
+
+                    const title = document.createElement('strong');
+                    title.className = 'block truncate text-sm text-slate-900';
+                    title.textContent = material.original_name;
+
+                    const meta = document.createElement('span');
+                    meta.className = 'mt-1 block text-xs text-slate-500';
+                    meta.textContent = new Date(material.created_at).toLocaleDateString('sl-SI', {
+                        day: 'numeric',
+                        month: 'short',
+                        year: 'numeric'
+                    });
+
+                    button.append(title, meta);
+
+                    button.addEventListener('click', () => {
+                        if (material.file_type.startsWith('image/')) {
+                            drawStudyMaterialInCanvas(subjectId, material);
+                        } else {
+                            showErrorModal('Only image files can be displayed in the canvas.');
+                        }
+                    });
+
+                    container.appendChild(button);
                 });
-            } else {
-                const studyMaterialsList = document.getElementById('study-materials-list');
-                studyMaterialsList.innerHTML = '<li class="text-sm text-slate-500 italic px-3 py-4">No study materials available.</li>';
-            }
+        },
+
+        error: function () {
+            showSaveStatus('Error loading study materials.', true);
+            loadedStudyMaterials.delete(String(subjectId));
         }
     });
 }
@@ -142,6 +171,10 @@ function loadNote(note) {
     // If the note is not found, return early
     if (!note) return;
     activeNote = note;
+
+    document.getElementById('study-material-preview').classList.add('hidden');
+    noteEditor.classList.remove('hidden');
+
     noteTitle.value = note.title;
     noteEditor.innerHTML = note.content || '';
     $('#subjectSelect').val(note.subject_id);
@@ -218,6 +251,21 @@ function saveCurrentNote() {
     });
 }
 
+// Function to draw the selected study material image in the canvas
+function drawStudyMaterialInCanvas(subjectId, material) {
+    const imageUrl = `/api/subjects/${encodeURIComponent(subjectId)}/materials/${encodeURIComponent(material.id)}/preview`;
+
+    // Hide the note editor
+    noteEditor.classList.add('hidden');
+
+    // Display the study material separately
+    const preview = document.getElementById('study-material-preview');
+    const image = document.getElementById('study-material-image');
+
+    image.src = imageUrl;
+    preview.classList.remove('hidden');
+}
+
 // Event listeners for toolbar buttons and inputs
 document.querySelectorAll('[data-command]').forEach(button => button.addEventListener('mousedown', event => {
     event.preventDefault();
@@ -277,7 +325,6 @@ document.getElementById('save-note').addEventListener('click', saveCurrentNote);
 document.getElementById('notes-subject-filter').addEventListener('change', changeSubject);
 
 function changeSubject() {
-    loadedStudyMaterials.clear();
     renderNotesList();
 }
 
