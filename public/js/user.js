@@ -1,15 +1,15 @@
 
 // Display the username and edit the profile photo.
 document.addEventListener('DOMContentLoaded', function () {
-    pripraviUporabniskiProfil();
+    setupUserProfile();
 });
 
-function pripraviUporabniskiProfil() {
-    const elementiImena = document.querySelectorAll('#user-name');
-    const profilneSlike = Array.from(document.querySelectorAll('img[alt="Profile Picture"]'));
+function setupUserProfile() {
+    const userNameElements = document.querySelectorAll('#user-name');
+    const profileImages = Array.from(document.querySelectorAll('img[alt="Profile Picture"]'));
 
     // If the page does not have a profile, the rest of the code does not need to run.
-    if (elementiImena.length === 0 && profilneSlike.length === 0) {
+    if (userNameElements.length === 0 && profileImages.length === 0) {
         return;
     }
 
@@ -20,42 +20,42 @@ function pripraviUporabniskiProfil() {
     document.head.appendChild(css);
 
     // Variables for the current photo-editing state.
-    const privzeteSlike = new Map();
-    let prijavljen = false;
-    let imaFotografijo = false;
-    let izbranaSlika = null;
-    let zacasniUrl = null;
-    let povecava = 1;
-    let premikX = 0;
-    let premikY = 0;
-    let prejsnjiFokus = null;
-    let premikanjeSlike = false;
-    let zadnjiX = 0;
-    let zadnjiY = 0;
-    let shranjevanje = false;
-    let casovnikSporocila = null;
+    const defaultImages = new Map();
+    let isLoggedIn = false;
+    let hasProfilePhoto = false;
+    let selectedImage = null;
+    let objectUrl = null;
+    let zoom = 1;
+    let offsetX = 0;
+    let offsetY = 0;
+    let previousFocus = null;
+    let isDragging = false;
+    let lastX = 0;
+    let lastY = 0;
+    let isSaving = false;
+    let noticeTimer = null;
 
     // Turn the image in the navigation into a profile-editing button.
-    profilneSlike.forEach(function (slika) {
-        privzeteSlike.set(slika, slika.getAttribute('src'));
-        slika.classList.add('sg-avatar-image');
+    profileImages.forEach(function (image) {
+        defaultImages.set(image, image.getAttribute('src'));
+        image.classList.add('sg-avatar-image');
 
-        const gumb = document.createElement('button');
-        gumb.type = 'button';
-        gumb.className = 'sg-avatar-trigger';
-        gumb.setAttribute('aria-label', 'Change profile photo');
-        gumb.title = 'Change profile photo';
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'sg-avatar-trigger';
+        button.setAttribute('aria-label', 'Change profile photo');
+        button.title = 'Change profile photo';
 
-        slika.parentNode.insertBefore(gumb, slika);
-        gumb.appendChild(slika);
+        image.parentNode.insertBefore(button, image);
+        button.appendChild(image);
 
-        const kamera = document.createElement('span');
-        kamera.className = 'sg-avatar-camera';
-        kamera.setAttribute('aria-hidden', 'true');
-        kamera.innerHTML = '<i class="bi bi-camera-fill"></i>';
-        gumb.appendChild(kamera);
+        const cameraIcon = document.createElement('span');
+        cameraIcon.className = 'sg-avatar-camera';
+        cameraIcon.setAttribute('aria-hidden', 'true');
+        cameraIcon.innerHTML = '<i class="bi bi-camera-fill"></i>';
+        button.appendChild(cameraIcon);
 
-        gumb.addEventListener('click', odpriOkno);
+        button.addEventListener('click', openModal);
     });
 
     // Create the modal once and use it for all profile pictures.
@@ -110,430 +110,430 @@ function pripraviUporabniskiProfil() {
     document.body.appendChild(modal);
 
     // Find the modal elements once so we do not have to search for them on every click.
-    const okno = modal.querySelector('.sg-photo-dialog');
-    const prostorZaSliko = modal.querySelector('#sg-photo-stage');
-    const platno = modal.querySelector('#sg-photo-canvas');
-    const trenutnaSlika = modal.querySelector('#sg-photo-current');
-    const kontekst = platno.getContext('2d');
-    const vnosDatoteke = modal.querySelector('#sg-photo-file');
-    const gumbIzberi = modal.querySelector('#sg-photo-choose');
-    const obmocjeNalaganja = modal.querySelector('#sg-photo-drop');
-    const drsnik = modal.querySelector('#sg-photo-zoom');
-    const nastavitvePovecave = modal.querySelector('#sg-photo-zoom-controls');
-    const pomocPredogleda = modal.querySelector('#sg-photo-preview-help');
-    const sporocilo = modal.querySelector('#sg-photo-notice');
-    const gumbShrani = modal.querySelector('#sg-photo-save');
-    const gumbOdstrani = modal.querySelector('#sg-photo-remove');
+    const dialog = modal.querySelector('.sg-photo-dialog');
+    const imageStage = modal.querySelector('#sg-photo-stage');
+    const canvas = modal.querySelector('#sg-photo-canvas');
+    const currentImage = modal.querySelector('#sg-photo-current');
+    const canvasContext = canvas.getContext('2d');
+    const fileInput = modal.querySelector('#sg-photo-file');
+    const chooseButton = modal.querySelector('#sg-photo-choose');
+    const dropZone = modal.querySelector('#sg-photo-drop');
+    const zoomSlider = modal.querySelector('#sg-photo-zoom');
+    const zoomControls = modal.querySelector('#sg-photo-zoom-controls');
+    const previewHelp = modal.querySelector('#sg-photo-preview-help');
+    const noticeElement = modal.querySelector('#sg-photo-notice');
+    const saveButton = modal.querySelector('#sg-photo-save');
+    const removeButton = modal.querySelector('#sg-photo-remove');
 
     // Brief notification after a successful save or removal.
-    const obvestilo = document.createElement('div');
-    obvestilo.className = 'sg-photo-toast';
-    obvestilo.hidden = true;
-    obvestilo.setAttribute('role', 'status');
-    document.body.appendChild(obvestilo);
+    const toast = document.createElement('div');
+    toast.className = 'sg-photo-toast';
+    toast.hidden = true;
+    toast.setAttribute('role', 'status');
+    document.body.appendChild(toast);
 
     // Display information or errors inside the modal.
-    function prikaziSporocilo(besedilo, tip) {
-        sporocilo.textContent = besedilo;
-        sporocilo.className = 'sg-photo-notice' + (tip ? ` is-${tip}` : '');
+    function showMessage(text, type) {
+        noticeElement.textContent = text;
+        noticeElement.className = 'sg-photo-notice' + (type ? ` is-${type}` : '');
     }
 
-    function prikaziObvestilo(besedilo) {
-        obvestilo.textContent = '✓ ' + besedilo;
-        obvestilo.hidden = false;
+    function showToast(text) {
+        toast.textContent = '✓ ' + text;
+        toast.hidden = false;
 
-        clearTimeout(casovnikSporocila);
-        casovnikSporocila = setTimeout(function () {
-            obvestilo.hidden = true;
+        clearTimeout(noticeTimer);
+        noticeTimer = setTimeout(function () {
+            toast.hidden = true;
         }, 3500);
     }
 
     // Display the photo in all navigation bars on the page.
-    function posodobiProfilneSlike(url) {
-        profilneSlike.forEach(function (slika) {
-            slika.src = url || privzeteSlike.get(slika);
+    function updateProfileImages(url) {
+        profileImages.forEach(function (image) {
+            image.src = url || defaultImages.get(image);
         });
     }
 
     // Open the modal and reset any previous editing state.
-    function odpriOkno() {
-        prejsnjiFokus = document.activeElement;
-        izbranaSlika = null;
-        povecava = 1;
-        premikX = 0;
-        premikY = 0;
-        drsnik.value = '1';
-        vnosDatoteke.value = '';
+    function openModal() {
+        previousFocus = document.activeElement;
+        selectedImage = null;
+        zoom = 1;
+        offsetX = 0;
+        offsetY = 0;
+        zoomSlider.value = '1';
+        fileInput.value = '';
 
-        platno.classList.add('sg-photo-hidden');
-        trenutnaSlika.classList.remove('sg-photo-hidden');
-        trenutnaSlika.src = profilneSlike.length ? profilneSlike[0].src : '';
-        nastavitvePovecave.classList.add('sg-photo-hidden');
-        pomocPredogleda.textContent = 'Your new photo will look like this in your sidebar.';
+        canvas.classList.add('sg-photo-hidden');
+        currentImage.classList.remove('sg-photo-hidden');
+        currentImage.src = profileImages.length ? profileImages[0].src : '';
+        zoomControls.classList.add('sg-photo-hidden');
+        previewHelp.textContent = 'Your new photo will look like this in your sidebar.';
 
-        gumbShrani.disabled = true;
-        gumbOdstrani.disabled = !imaFotografijo || !prijavljen;
+        saveButton.disabled = true;
+        removeButton.disabled = !hasProfilePhoto || !isLoggedIn;
 
-        if (prijavljen) {
-            prikaziSporocilo('Drag a new image here to get started.');
+        if (isLoggedIn) {
+            showMessage('Drag a new image here to get started.');
         } else {
-            prikaziSporocilo('Log in to upload a profile photo.', 'error');
+            showMessage('Log in to upload a profile photo.', 'error');
         }
 
         modal.hidden = false;
         document.body.style.overflow = 'hidden';
-        okno.focus();
+        dialog.focus();
     }
 
-    function zapriOkno() {
-        if (shranjevanje) {
+    function closeModal() {
+        if (isSaving) {
             return;
         }
 
         modal.hidden = true;
         document.body.style.overflow = '';
 
-        if (zacasniUrl) {
-            URL.revokeObjectURL(zacasniUrl);
+        if (objectUrl) {
+            URL.revokeObjectURL(objectUrl);
         }
 
-        zacasniUrl = null;
-        izbranaSlika = null;
+        objectUrl = null;
+        selectedImage = null;
 
-        if (prejsnjiFokus && prejsnjiFokus.focus) {
-            prejsnjiFokus.focus();
+        if (previousFocus && previousFocus.focus) {
+            previousFocus.focus();
         }
     }
 
     // Restrict movement so the crop does not contain any empty space.
-    function omejiPremik() {
-        if (!izbranaSlika) {
+    function clampOffset() {
+        if (!selectedImage) {
             return;
         }
 
-        const velikostPredogleda = prostorZaSliko.getBoundingClientRect().width || 200;
-        const osnovnoMerilo = Math.max(
-            velikostPredogleda / izbranaSlika.naturalWidth,
-            velikostPredogleda / izbranaSlika.naturalHeight
+        const previewSize = imageStage.getBoundingClientRect().width || 200;
+        const baseScale = Math.max(
+            previewSize / selectedImage.naturalWidth,
+            previewSize / selectedImage.naturalHeight
         );
-        const merilo = osnovnoMerilo * povecava;
-        const sirina = izbranaSlika.naturalWidth * merilo;
-        const visina = izbranaSlika.naturalHeight * merilo;
-        const maksimalniX = Math.max(0, (sirina - velikostPredogleda) / 2);
-        const maksimalniY = Math.max(0, (visina - velikostPredogleda) / 2);
+        const imageScale = baseScale * zoom;
+        const scaledWidth = selectedImage.naturalWidth * imageScale;
+        const scaledHeight = selectedImage.naturalHeight * imageScale;
+        const maxOffsetX = Math.max(0, (scaledWidth - previewSize) / 2);
+        const maxOffsetY = Math.max(0, (scaledHeight - previewSize) / 2);
 
-        premikX = Math.max(-maksimalniX, Math.min(maksimalniX, premikX));
-        premikY = Math.max(-maksimalniY, Math.min(maksimalniY, premikY));
+        offsetX = Math.max(-maxOffsetX, Math.min(maxOffsetX, offsetX));
+        offsetY = Math.max(-maxOffsetY, Math.min(maxOffsetY, offsetY));
     }
 
     // Draw the photo on the canvas with a 512 × 512 crop.
-    function narisiIzrez() {
-        if (!izbranaSlika) {
+    function drawCrop() {
+        if (!selectedImage) {
             return;
         }
 
-        omejiPremik();
+        clampOffset();
 
-        const velikost = platno.width;
-        const velikostPredogleda = prostorZaSliko.getBoundingClientRect().width || 200;
-        const osnovnoMerilo = Math.max(
-            velikost / izbranaSlika.naturalWidth,
-            velikost / izbranaSlika.naturalHeight
+        const canvasSize = canvas.width;
+        const previewSize = imageStage.getBoundingClientRect().width || 200;
+        const baseScale = Math.max(
+            canvasSize / selectedImage.naturalWidth,
+            canvasSize / selectedImage.naturalHeight
         );
-        const merilo = osnovnoMerilo * povecava;
-        const sirina = izbranaSlika.naturalWidth * merilo;
-        const visina = izbranaSlika.naturalHeight * merilo;
-        const x = (velikost - sirina) / 2 + premikX * velikost / velikostPredogleda;
-        const y = (velikost - visina) / 2 + premikY * velikost / velikostPredogleda;
+        const imageScale = baseScale * zoom;
+        const scaledWidth = selectedImage.naturalWidth * imageScale;
+        const scaledHeight = selectedImage.naturalHeight * imageScale;
+        const x = (canvasSize - scaledWidth) / 2 + offsetX * canvasSize / previewSize;
+        const y = (canvasSize - scaledHeight) / 2 + offsetY * canvasSize / previewSize;
 
-        kontekst.clearRect(0, 0, velikost, velikost);
-        kontekst.drawImage(izbranaSlika, x, y, sirina, visina);
+        canvasContext.clearRect(0, 0, canvasSize, canvasSize);
+        canvasContext.drawImage(selectedImage, x, y, scaledWidth, scaledHeight);
     }
 
     // Check the file format, size, and dimensions.
-    function naloziDatoteko(datoteka) {
-        if (!prijavljen) {
-            prikaziSporocilo('Log in to upload a profile photo.', 'error');
+    function loadFile(file) {
+        if (!isLoggedIn) {
+            showMessage('Log in to upload a profile photo.', 'error');
             return;
         }
 
-        if (!datoteka) {
+        if (!file) {
             return;
         }
 
-        const dovoljeniTipi = ['image/jpeg', 'image/png', 'image/webp'];
+        const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
 
-        if (!dovoljeniTipi.includes(datoteka.type)) {
-            prikaziSporocilo('Please choose a JPG, PNG or WebP image.', 'error');
+        if (!allowedTypes.includes(file.type)) {
+            showMessage('Please choose a JPG, PNG or WebP image.', 'error');
             return;
         }
 
-        if (datoteka.size > 5 * 1024 * 1024) {
-            prikaziSporocilo('Photo must be smaller than 5 MB.', 'error');
+        if (file.size > 5 * 1024 * 1024) {
+            showMessage('Photo must be smaller than 5 MB.', 'error');
             return;
         }
 
-        if (zacasniUrl) {
-            URL.revokeObjectURL(zacasniUrl);
+        if (objectUrl) {
+            URL.revokeObjectURL(objectUrl);
         }
 
-        zacasniUrl = URL.createObjectURL(datoteka);
-        const slika = new Image();
+        objectUrl = URL.createObjectURL(file);
+        const image = new Image();
 
-        slika.onload = function () {
-            if (slika.naturalWidth < 64 || slika.naturalHeight < 64) {
-                prikaziSporocilo('Please select a photo that is at least 64 × 64 pixels.', 'error');
+        image.onload = function () {
+            if (image.naturalWidth < 64 || image.naturalHeight < 64) {
+                showMessage('Please select a photo that is at least 64 × 64 pixels.', 'error');
                 return;
             }
 
-            izbranaSlika = slika;
-            povecava = 1;
-            premikX = 0;
-            premikY = 0;
-            drsnik.value = '1';
+            selectedImage = image;
+            zoom = 1;
+            offsetX = 0;
+            offsetY = 0;
+            zoomSlider.value = '1';
 
-            trenutnaSlika.classList.add('sg-photo-hidden');
-            platno.classList.remove('sg-photo-hidden');
-            nastavitvePovecave.classList.remove('sg-photo-hidden');
-            pomocPredogleda.textContent = 'Drag to reposition and adjust the zoom before saving.';
-            gumbShrani.disabled = false;
+            currentImage.classList.add('sg-photo-hidden');
+            canvas.classList.remove('sg-photo-hidden');
+            zoomControls.classList.remove('sg-photo-hidden');
+            previewHelp.textContent = 'Drag to reposition and adjust the zoom before saving.';
+            saveButton.disabled = false;
 
-            narisiIzrez();
-            prikaziSporocilo('Looks good! Adjust your crop and click Save photo.', 'success');
+            drawCrop();
+            showMessage('Looks good! Adjust your crop and click Save photo.', 'success');
         };
 
-        slika.onerror = function () {
-            prikaziSporocilo('Could not read this image. Please choose another file.', 'error');
+        image.onerror = function () {
+            showMessage('Could not read this image. Please choose another file.', 'error');
         };
 
-        slika.src = zacasniUrl;
+        image.src = objectUrl;
     }
 
     // Disable the buttons while sending the request to prevent duplicate submissions.
-    function nastaviShranjevanje(vrednost) {
-        shranjevanje = vrednost;
-        gumbShrani.disabled = vrednost || !izbranaSlika;
-        gumbOdstrani.disabled = vrednost || !imaFotografijo;
-        gumbIzberi.disabled = vrednost;
+    function setSaving(value) {
+        isSaving = value;
+        saveButton.disabled = value || !selectedImage;
+        removeButton.disabled = value || !hasProfilePhoto;
+        chooseButton.disabled = value;
 
-        if (vrednost) {
-            gumbShrani.innerHTML = '<i class="bi bi-arrow-repeat"></i> Saving...';
+        if (value) {
+            saveButton.innerHTML = '<i class="bi bi-arrow-repeat"></i> Saving...';
         } else {
-            gumbShrani.innerHTML = '<i class="bi bi-check2-circle"></i> Save photo';
+            saveButton.innerHTML = '<i class="bi bi-check2-circle"></i> Save photo';
         }
     }
 
     // Send the cropped photo to the Node.js server.
-    async function shraniFotografijo() {
-        if (!izbranaSlika || shranjevanje || !prijavljen) {
+    async function savePhoto() {
+        if (!selectedImage || isSaving || !isLoggedIn) {
             return;
         }
 
-        nastaviShranjevanje(true);
-        prikaziSporocilo('Saving your new profile photo...');
+        setSaving(true);
+        showMessage('Saving your new profile photo...');
 
         try {
-            narisiIzrez();
-            const imageData = platno.toDataURL('image/jpeg', 0.87);
+            drawCrop();
+            const imageData = canvas.toDataURL('image/jpeg', 0.87);
 
-            const odgovor = await fetch('/api/profile-photo', {
+            const response = await fetch('/api/profile-photo', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ imageData })
             });
 
-            const podatki = await odgovor.json();
+            const data = await response.json();
 
-            if (!odgovor.ok || !podatki.success) {
-                throw new Error(podatki.error || 'Could not save profile photo.');
+            if (!response.ok || !data.success) {
+                throw new Error(data.error || 'Could not save profile photo.');
             }
 
-            imaFotografijo = true;
-            posodobiProfilneSlike('/api/profile-photo/image?t=' + Date.now());
-            nastaviShranjevanje(false);
-            zapriOkno();
-            prikaziObvestilo('Profile photo updated!');
-        } catch (napaka) {
-            prikaziSporocilo(napaka.message || 'An error occurred while saving.', 'error');
-            nastaviShranjevanje(false);
+            hasProfilePhoto = true;
+            updateProfileImages('/api/profile-photo/image?t=' + Date.now());
+            setSaving(false);
+            closeModal();
+            showToast('Profile photo updated!');
+        } catch (error) {
+            showMessage(error.message || 'An error occurred while saving.', 'error');
+            setSaving(false);
         }
     }
 
     // Delete the photo from the server and restore the default image.
-    async function odstraniFotografijo() {
-        if (!imaFotografijo || shranjevanje || !prijavljen) {
+    async function removePhoto() {
+        if (!hasProfilePhoto || isSaving || !isLoggedIn) {
             return;
         }
 
-        nastaviShranjevanje(true);
+        setSaving(true);
 
         try {
-            const odgovor = await fetch('/api/profile-photo', {
+            const response = await fetch('/api/profile-photo', {
                 method: 'DELETE'
             });
-            const podatki = await odgovor.json();
+            const data = await response.json();
 
-            if (!odgovor.ok || !podatki.success) {
-                throw new Error(podatki.error || 'Could not remove photo.');
+            if (!response.ok || !data.success) {
+                throw new Error(data.error || 'Could not remove photo.');
             }
 
-            imaFotografijo = false;
-            posodobiProfilneSlike(null);
-            nastaviShranjevanje(false);
-            zapriOkno();
-            prikaziObvestilo('Profile photo removed.');
-        } catch (napaka) {
-            prikaziSporocilo(napaka.message || 'An error occurred while removing the photo.', 'error');
-            nastaviShranjevanje(false);
+            hasProfilePhoto = false;
+            updateProfileImages(null);
+            setSaving(false);
+            closeModal();
+            showToast('Profile photo removed.');
+        } catch (error) {
+            showMessage(error.message || 'An error occurred while removing the photo.', 'error');
+            setSaving(false);
         }
     }
 
     // File selection, drag and drop, and photo zoom.
-    gumbIzberi.addEventListener('click', function () {
-        vnosDatoteke.click();
+    chooseButton.addEventListener('click', function () {
+        fileInput.click();
     });
 
-    vnosDatoteke.addEventListener('change', function () {
-        naloziDatoteko(vnosDatoteke.files[0]);
+    fileInput.addEventListener('change', function () {
+        loadFile(fileInput.files[0]);
     });
 
-    ['dragenter', 'dragover'].forEach(function (tipDogodka) {
-        obmocjeNalaganja.addEventListener(tipDogodka, function (dogodek) {
-            dogodek.preventDefault();
-            obmocjeNalaganja.classList.add('is-dragging');
+    ['dragenter', 'dragover'].forEach(function (eventType) {
+        dropZone.addEventListener(eventType, function (event) {
+            event.preventDefault();
+            dropZone.classList.add('is-dragging');
         });
     });
 
-    ['dragleave', 'drop'].forEach(function (tipDogodka) {
-        obmocjeNalaganja.addEventListener(tipDogodka, function (dogodek) {
-            dogodek.preventDefault();
-            obmocjeNalaganja.classList.remove('is-dragging');
+    ['dragleave', 'drop'].forEach(function (eventType) {
+        dropZone.addEventListener(eventType, function (event) {
+            event.preventDefault();
+            dropZone.classList.remove('is-dragging');
         });
     });
 
-    obmocjeNalaganja.addEventListener('drop', function (dogodek) {
-        if (dogodek.dataTransfer && dogodek.dataTransfer.files.length) {
-            naloziDatoteko(dogodek.dataTransfer.files[0]);
+    dropZone.addEventListener('drop', function (event) {
+        if (event.dataTransfer && event.dataTransfer.files.length) {
+            loadFile(event.dataTransfer.files[0]);
         }
     });
 
-    drsnik.addEventListener('input', function () {
-        povecava = Number(drsnik.value);
-        narisiIzrez();
+    zoomSlider.addEventListener('input', function () {
+        zoom = Number(zoomSlider.value);
+        drawCrop();
     });
 
     // Moving the crop works with both a mouse and a touch screen.
-    platno.addEventListener('pointerdown', function (dogodek) {
-        if (!izbranaSlika) {
+    canvas.addEventListener('pointerdown', function (event) {
+        if (!selectedImage) {
             return;
         }
 
-        premikanjeSlike = true;
-        zadnjiX = dogodek.clientX;
-        zadnjiY = dogodek.clientY;
-        platno.setPointerCapture(dogodek.pointerId);
+        isDragging = true;
+        lastX = event.clientX;
+        lastY = event.clientY;
+        canvas.setPointerCapture(event.pointerId);
     });
 
-    platno.addEventListener('pointermove', function (dogodek) {
-        if (!premikanjeSlike || !izbranaSlika) {
+    canvas.addEventListener('pointermove', function (event) {
+        if (!isDragging || !selectedImage) {
             return;
         }
 
-        premikX += dogodek.clientX - zadnjiX;
-        premikY += dogodek.clientY - zadnjiY;
-        zadnjiX = dogodek.clientX;
-        zadnjiY = dogodek.clientY;
-        narisiIzrez();
+        offsetX += event.clientX - lastX;
+        offsetY += event.clientY - lastY;
+        lastX = event.clientX;
+        lastY = event.clientY;
+        drawCrop();
     });
 
-    ['pointerup', 'pointercancel'].forEach(function (tipDogodka) {
-        platno.addEventListener(tipDogodka, function () {
-            premikanjeSlike = false;
+    ['pointerup', 'pointercancel'].forEach(function (eventType) {
+        canvas.addEventListener(eventType, function () {
+            isDragging = false;
         });
     });
 
     // Buttons for saving, removing, and closing the modal.
-    gumbShrani.addEventListener('click', shraniFotografijo);
-    gumbOdstrani.addEventListener('click', odstraniFotografijo);
+    saveButton.addEventListener('click', savePhoto);
+    removeButton.addEventListener('click', removePhoto);
 
-    modal.addEventListener('click', function (dogodek) {
-        if (dogodek.target.closest('[data-photo-close="true"]')) {
-            zapriOkno();
+    modal.addEventListener('click', function (event) {
+        if (event.target.closest('[data-photo-close="true"]')) {
+            closeModal();
         }
     });
 
     // Close the modal with Escape; keep the Tab key focus inside the window.
-    document.addEventListener('keydown', function (dogodek) {
+    document.addEventListener('keydown', function (event) {
         if (modal.hidden) {
             return;
         }
 
-        if (dogodek.key === 'Escape') {
-            dogodek.preventDefault();
-            zapriOkno();
+        if (event.key === 'Escape') {
+            event.preventDefault();
+            closeModal();
         }
 
-        if (dogodek.key === 'Tab') {
-            const kontrolniki = Array.from(okno.querySelectorAll(
+        if (event.key === 'Tab') {
+            const focusableControls = Array.from(dialog.querySelectorAll(
                 'button:not([disabled]),input:not([disabled]):not([hidden])'
             ));
 
-            const vidniKontrolniki = kontrolniki.filter(function (element) {
+            const visibleControls = focusableControls.filter(function (element) {
                 return element.offsetParent !== null;
             });
 
-            if (vidniKontrolniki.length === 0) {
+            if (visibleControls.length === 0) {
                 return;
             }
 
-            const prvi = vidniKontrolniki[0];
-            const zadnji = vidniKontrolniki[vidniKontrolniki.length - 1];
+            const firstControl = visibleControls[0];
+            const lastControl = visibleControls[visibleControls.length - 1];
 
-            if (dogodek.shiftKey && document.activeElement === prvi) {
-                dogodek.preventDefault();
-                zadnji.focus();
-            } else if (!dogodek.shiftKey && document.activeElement === zadnji) {
-                dogodek.preventDefault();
-                prvi.focus();
+            if (event.shiftKey && document.activeElement === firstControl) {
+                event.preventDefault();
+                lastControl.focus();
+            } else if (!event.shiftKey && document.activeElement === lastControl) {
+                event.preventDefault();
+                firstControl.focus();
             }
         }
     });
 
     // When the page loads, check the login status, username, and existing photo.
-    async function naloziProfil() {
+    async function loadProfile() {
         try {
-            const odgovor = await fetch('/api/auth/me');
+            const response = await fetch('/api/auth/me');
 
-            if (!odgovor.ok) {
+            if (!response.ok) {
                 return;
             }
 
-            const podatki = await odgovor.json();
-            prijavljen = true;
-            const uporabniskoIme = podatki.username || 'User name';
+            const data = await response.json();
+            isLoggedIn = true;
+            const username = data.username || 'User name';
 
-            elementiImena.forEach(function (element) {
-                element.textContent = uporabniskoIme;
+            userNameElements.forEach(function (element) {
+                element.textContent = username;
             });
 
-            const odgovorSlike = await fetch('/api/profile-photo/status');
+            const photoStatusResponse = await fetch('/api/profile-photo/status');
 
-            if (!odgovorSlike.ok) {
+            if (!photoStatusResponse.ok) {
                 return;
             }
 
-            const podatkiSlike = await odgovorSlike.json();
-            imaFotografijo = Boolean(podatkiSlike.hasPhoto);
+            const photoStatus = await photoStatusResponse.json();
+            hasProfilePhoto = Boolean(photoStatus.hasPhoto);
 
-            if (imaFotografijo) {
-                posodobiProfilneSlike('/api/profile-photo/image');
+            if (hasProfilePhoto) {
+                updateProfileImages('/api/profile-photo/image');
             }
-        } catch (napaka) {
-            console.error('Could not load user profile.', napaka);
+        } catch (error) {
+            console.error('Could not load user profile.', error);
         }
     }
 
-    naloziProfil();
+    loadProfile();
 }
 
 // The existing logout function remains unchanged from the original project.
@@ -544,7 +544,7 @@ function logout() {
         // Request method
         method: 'POST',
 
-        success: function (odgovor) {
+        success: function (response) {
             window.location = '/login';
         },
         error: function (xhr) {

@@ -186,7 +186,7 @@ $(document).ready(function () {
     $('#examForm').on('submit', function (e) {
         e.preventDefault();
 
-        const podatki = {
+        const examData = {
             subject_id: $(this).find('[name=subjectSelect]').val(),
             title: $(this).find('[name=examTitle]').val(),
             date: $(this).find('[name=examDate]').val()
@@ -196,7 +196,7 @@ $(document).ready(function () {
             url: '/api/exams/',
             method: 'POST',
             contentType: 'application/json',
-            data: JSON.stringify(podatki),
+            data: JSON.stringify(examData),
 
 
             success: function (response) {

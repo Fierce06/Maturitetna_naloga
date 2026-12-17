@@ -105,8 +105,8 @@ app.get('/index.html', (req, res) => {
 app.use(express.static(path.join(__dirname, 'public'), { index: false }));
 
 app.get('/', (req, res) => {
-    const imeDatoteke = req.session.userId ? 'index.html' : 'landing.html';
-    res.sendFile(path.join(__dirname, 'public', imeDatoteke));
+    const pageFile = req.session.userId ? 'index.html' : 'landing.html';
+    res.sendFile(path.join(__dirname, 'public', pageFile));
 });
 
 

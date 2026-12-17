@@ -10,86 +10,86 @@
 */
 
 if (document.body) {
-    pripraviMobilnoNavigacijo();
+    setupMobileNavigation();
 } else {
     document.addEventListener(
         'DOMContentLoaded',
-        pripraviMobilnoNavigacijo
+        setupMobileNavigation
     );
 }
 
 
 // Create the bottom navigation.
-function pripraviMobilnoNavigacijo() {
+function setupMobileNavigation() {
 
-    const pot = window.location.pathname;
+    const path = window.location.pathname;
 
-    const naZacetniStrani =
-        pot === '/' ||
-        pot === '/index.html';
+    const isOnHome =
+        path === '/' ||
+        path === '/index.html';
 
-    const naStraniZapiski =
-        pot === '/notebook' ||
-        pot === '/notebook.html';
+    const isOnNotebook =
+        path === '/notebook' ||
+        path === '/notebook.html';
 
-    const naNastavitvah =
-        pot === '/settings' ||
-        pot === '/settings.html';
+    const isOnSettings =
+        path === '/settings' ||
+        path === '/settings.html';
 
-    const naDodatniStrani =
-        !naZacetniStrani &&
-        !naStraniZapiski &&
-        !naNastavitvah;
+    const isOnExtraPage =
+        !isOnHome &&
+        !isOnNotebook &&
+        !isOnSettings;
 
 
     // Links in the expanded menu.
-    const povezave = [
+    const links = [
         {
-            naslov: 'My Subjects',
-            opis: 'Your learning subjects',
-            ikona: 'bi-book',
-            pot: '/subjects',
-            skupina: 'Learning'
+            title: 'My Subjects',
+            description: 'Your learning subjects',
+            icon: 'bi-book',
+            path: '/subjects',
+            group: 'Learning'
         },
         {
-            naslov: 'Knowledge',
-            opis: 'Explore connected notes',
-            ikona: 'bi-diagram-3',
-            pot: '/knowledge',
-            skupina: 'Learning'
+            title: 'Knowledge',
+            description: 'Explore connected notes',
+            icon: 'bi-diagram-3',
+            path: '/knowledge',
+            group: 'Learning'
         },
         {
-            naslov: 'Study',
-            opis: 'Your study sessions',
-            ikona: 'bi-mortarboard',
-            pot: '/study',
-            skupina: 'Learning'
+            title: 'Study',
+            description: 'Your study sessions',
+            icon: 'bi-mortarboard',
+            path: '/study',
+            group: 'Learning'
         },
         {
-            naslov: 'Exams',
-            opis: 'Plan your upcoming exams',
-            ikona: 'bi-calendar2-check',
-            pot: '/exam',
-            skupina: 'Planning'
+            title: 'Exams',
+            description: 'Plan your upcoming exams',
+            icon: 'bi-calendar2-check',
+            path: '/exam',
+            group: 'Planning'
         },
         {
-            naslov: 'Settings',
-            opis: 'Manage your account',
-            ikona: 'bi-gear',
-            pot: '/settings',
-            skupina: 'Account'
+            title: 'Settings',
+            description: 'Manage your account',
+            icon: 'bi-gear',
+            path: '/settings',
+            group: 'Account'
         }
     ];
 
 
     // Check whether the main layout exists.
-    const glavniOkvir = document.body.querySelector(
+    const mainLayout = document.body.querySelector(
         ':scope > div:first-of-type'
     );
 
     if (
-        glavniOkvir &&
-        glavniOkvir.querySelector(
+        mainLayout &&
+        mainLayout.querySelector(
             ':scope > aside:first-of-type'
         )
     ) {
@@ -104,29 +104,29 @@ function pripraviMobilnoNavigacijo() {
 
 
     // Bottom navigation.
-    const spodnjaNavigacija = document.createElement('nav');
+    const bottomNav = document.createElement('nav');
 
-    spodnjaNavigacija.className = 'sg-mobile-bottom-nav';
+    bottomNav.className = 'sg-mobile-bottom-nav';
 
-    spodnjaNavigacija.setAttribute(
+    bottomNav.setAttribute(
         'aria-label',
         'Mobile navigation'
     );
 
-    spodnjaNavigacija.innerHTML = `
+    bottomNav.innerHTML = `
         <a href="/"
-           class="sg-mobile-tab${naZacetniStrani ? ' is-active' : ''}"
-           ${naZacetniStrani ? 'aria-current="page"' : ''}>
+           class="sg-mobile-tab${isOnHome ? ' is-active' : ''}"
+           ${isOnHome ? 'aria-current="page"' : ''}>
 
-            <i class="bi bi-house-door${naZacetniStrani ? '-fill' : ''}"
+            <i class="bi bi-house-door${isOnHome ? '-fill' : ''}"
                aria-hidden="true"></i>
 
             <span>Home</span>
         </a>
 
         <a href="/notebook"
-           class="sg-mobile-tab${naStraniZapiski ? ' is-active' : ''}"
-           ${naStraniZapiski ? 'aria-current="page"' : ''}>
+           class="sg-mobile-tab${isOnNotebook ? ' is-active' : ''}"
+           ${isOnNotebook ? 'aria-current="page"' : ''}>
 
             <i class="bi bi-journal-text"
                aria-hidden="true"></i>
@@ -135,7 +135,7 @@ function pripraviMobilnoNavigacijo() {
         </a>
 
         <button type="button"
-                class="sg-mobile-tab sg-mobile-more-button${naDodatniStrani ? ' is-active' : ''}"
+                class="sg-mobile-tab sg-mobile-more-button${isOnExtraPage ? ' is-active' : ''}"
                 aria-expanded="false"
                 aria-controls="sg-mobile-more-menu"
                 aria-haspopup="dialog">
@@ -147,9 +147,9 @@ function pripraviMobilnoNavigacijo() {
         </button>
 
         <a href="/settings#profile-photo"
-           class="sg-mobile-tab sg-mobile-profile-tab${naNastavitvah ? ' is-active' : ''}"
+           class="sg-mobile-tab sg-mobile-profile-tab${isOnSettings ? ' is-active' : ''}"
            aria-label="Open profile settings"
-           ${naNastavitvah ? 'aria-current="page"' : ''}>
+           ${isOnSettings ? 'aria-current="page"' : ''}>
 
             <img
                 src="https://avatars.githubusercontent.com/u/111075940?s=400"
@@ -167,32 +167,32 @@ function pripraviMobilnoNavigacijo() {
 
 
     // Dark backdrop displayed when the menu is open.
-    const ozadje = document.createElement('div');
+    const backdrop = document.createElement('div');
 
-    ozadje.className = 'sg-mobile-menu-backdrop';
+    backdrop.className = 'sg-mobile-menu-backdrop';
 
-    ozadje.setAttribute(
+    backdrop.setAttribute(
         'aria-hidden',
         'true'
     );
 
 
     // Expanded menu.
-    const meni = document.createElement('section');
+    const menu = document.createElement('section');
 
-    meni.className = 'sg-mobile-more-menu';
-    meni.id = 'sg-mobile-more-menu';
+    menu.className = 'sg-mobile-more-menu';
+    menu.id = 'sg-mobile-more-menu';
 
-    meni.setAttribute('role', 'dialog');
-    meni.setAttribute('aria-modal', 'true');
-    meni.setAttribute(
+    menu.setAttribute('role', 'dialog');
+    menu.setAttribute('aria-modal', 'true');
+    menu.setAttribute(
         'aria-label',
         'More StudyGraph pages'
     );
-    meni.setAttribute('aria-hidden', 'true');
-    meni.setAttribute('tabindex', '-1');
+    menu.setAttribute('aria-hidden', 'true');
+    menu.setAttribute('tabindex', '-1');
 
-    meni.innerHTML = `
+    menu.innerHTML = `
         <div class="sg-mobile-menu-grip"
              aria-hidden="true"></div>
 
@@ -217,29 +217,29 @@ function pripraviMobilnoNavigacijo() {
 
 
     // Add the elements to the page.
-    document.body.appendChild(ozadje);
-    document.body.appendChild(meni);
-    document.body.appendChild(spodnjaNavigacija);
+    document.body.appendChild(backdrop);
+    document.body.appendChild(menu);
+    document.body.appendChild(bottomNav);
 
 
     // Add the mobile card on the Settings page.
-    if (naNastavitvah) {
-        pripraviNastavitveProfilneSlike();
+    if (isOnSettings) {
+        setupSettingsProfilePhoto();
     }
 
 
     // Synchronize the profile photo in the navigation.
-    poveziMobilnoProfilnoSliko();
+    syncMobileProfilePhoto();
 
 
     // Logout button.
-    const odjava = document.createElement('button');
+    const logoutButton = document.createElement('button');
 
-    odjava.type = 'button';
-    odjava.className =
+    logoutButton.type = 'button';
+    logoutButton.className =
         'sg-mobile-menu-item sg-mobile-logout';
 
-    odjava.innerHTML = `
+    logoutButton.innerHTML = `
         <span class="sg-mobile-menu-icon">
             <i class="bi bi-box-arrow-left"
                aria-hidden="true"></i>
@@ -255,68 +255,68 @@ function pripraviMobilnoNavigacijo() {
     `;
 
 
-    const vsebina = meni.querySelector(
+    const menuContent = menu.querySelector(
         '.sg-mobile-menu-content'
     );
 
-    const gumbVec = spodnjaNavigacija.querySelector(
+    const moreButton = bottomNav.querySelector(
         '.sg-mobile-more-button'
     );
 
-    const gumbZapri = meni.querySelector(
+    const closeButton = menu.querySelector(
         '.sg-mobile-menu-close'
     );
 
 
-    const opozorilo = document.createElement('p');
+    const menuNotice = document.createElement('p');
 
-    opozorilo.className = 'sg-mobile-menu-error';
-    opozorilo.hidden = true;
+    menuNotice.className = 'sg-mobile-menu-error';
+    menuNotice.hidden = true;
 
-    opozorilo.setAttribute(
+    menuNotice.setAttribute(
         'role',
         'alert'
     );
 
-    vsebina.appendChild(opozorilo);
+    menuContent.appendChild(menuNotice);
 
-    let prejsnjiFokus = null;
+    let previousFocus = null;
 
 
     // Divide the links into groups.
     ['Learning', 'Planning', 'Account'].forEach(
-        function (skupina) {
+        function (group) {
 
-            const odsek = document.createElement('div');
-            odsek.className = 'sg-mobile-menu-group';
+            const groupSection = document.createElement('div');
+            groupSection.className = 'sg-mobile-menu-group';
 
-            const naslov = document.createElement('h3');
-            naslov.textContent = skupina;
+            const title = document.createElement('h3');
+            title.textContent = group;
 
-            odsek.appendChild(naslov);
-
-
-            const mreza = document.createElement('div');
-            mreza.className = 'sg-mobile-menu-grid';
+            groupSection.appendChild(title);
 
 
-            povezave.filter(function (povezava) {
-                return povezava.skupina === skupina;
-            }).forEach(function (povezava) {
+            const linksGrid = document.createElement('div');
+            linksGrid.className = 'sg-mobile-menu-grid';
 
-                const aktivna =
-                    pot === povezava.pot ||
-                    pot === povezava.pot + '.html';
+
+            links.filter(function (link) {
+                return link.group === group;
+            }).forEach(function (link) {
+
+                const isActive =
+                    path === link.path ||
+                    path === link.path + '.html';
 
                 const element = document.createElement('a');
 
-                element.href = povezava.pot;
+                element.href = link.path;
 
                 element.className =
                     'sg-mobile-menu-item' +
-                    (aktivna ? ' is-current' : '');
+                    (isActive ? ' is-current' : '');
 
-                if (aktivna) {
+                if (isActive) {
                     element.setAttribute(
                         'aria-current',
                         'page'
@@ -325,52 +325,52 @@ function pripraviMobilnoNavigacijo() {
 
                 element.innerHTML = `
                     <span class="sg-mobile-menu-icon">
-                        <i class="bi ${povezava.ikona}"
+                        <i class="bi ${link.icon}"
                            aria-hidden="true"></i>
                     </span>
 
                     <span class="sg-mobile-menu-item-text">
-                        <strong>${povezava.naslov}</strong>
-                        <small>${povezava.opis}</small>
+                        <strong>${link.title}</strong>
+                        <small>${link.description}</small>
                     </span>
 
                     <i class="bi bi-chevron-right sg-mobile-menu-arrow"
                        aria-hidden="true"></i>
                 `;
 
-                mreza.appendChild(element);
+                linksGrid.appendChild(element);
             });
 
 
-            if (skupina === 'Account') {
-                mreza.appendChild(odjava);
+            if (group === 'Account') {
+                linksGrid.appendChild(logoutButton);
             }
 
-            odsek.appendChild(mreza);
-            vsebina.appendChild(odsek);
+            groupSection.appendChild(linksGrid);
+            menuContent.appendChild(groupSection);
         }
     );
 
 
     // Open the expanded menu.
-    function odpriMeni() {
+    function openMenu() {
 
-        prejsnjiFokus = document.activeElement;
+        previousFocus = document.activeElement;
 
         document.body.classList.add(
             'sg-mobile-menu-open'
         );
 
-        meni.setAttribute('aria-hidden', 'false');
+        menu.setAttribute('aria-hidden', 'false');
 
-        gumbVec.setAttribute('aria-expanded', 'true');
+        moreButton.setAttribute('aria-expanded', 'true');
 
-        gumbZapri.focus();
+        closeButton.focus();
     }
 
 
     // Close the expanded menu.
-    function zapriMeni() {
+    function closeMenu() {
 
         if (!document.body.classList.contains(
             'sg-mobile-menu-open'
@@ -382,80 +382,80 @@ function pripraviMobilnoNavigacijo() {
             'sg-mobile-menu-open'
         );
 
-        meni.setAttribute('aria-hidden', 'true');
+        menu.setAttribute('aria-hidden', 'true');
 
-        gumbVec.setAttribute('aria-expanded', 'false');
+        moreButton.setAttribute('aria-expanded', 'false');
 
 
         if (
-            prejsnjiFokus &&
-            prejsnjiFokus.focus
+            previousFocus &&
+            previousFocus.focus
         ) {
-            prejsnjiFokus.focus();
+            previousFocus.focus();
         }
     }
 
 
     // Log out of the application.
-    odjava.addEventListener('click', async function () {
+    logoutButton.addEventListener('click', async function () {
 
-        odjava.disabled = true;
+        logoutButton.disabled = true;
 
         try {
 
-            const odgovor = await fetch(
+            const response = await fetch(
                 '/api/auth/logout',
                 { method: 'POST' }
             );
 
-            if (!odgovor.ok) {
+            if (!response.ok) {
                 throw new Error('Logout failed');
             }
 
-            const podatki = await odgovor.json();
+            const data = await response.json();
 
-            if (!podatki.success) {
+            if (!data.success) {
                 throw new Error('Logout failed');
             }
 
             window.location.assign('/login');
 
-        } catch (napaka) {
+        } catch (error) {
 
             console.error(
                 'Could not log out.',
-                napaka
+                error
             );
 
-            opozorilo.textContent =
+            menuNotice.textContent =
                 'Could not log out. Please try again.';
 
-            opozorilo.hidden = false;
-            odjava.disabled = false;
+            menuNotice.hidden = false;
+            logoutButton.disabled = false;
         }
     });
 
 
     // The More button opens and closes the menu.
-    gumbVec.addEventListener('click', function () {
+    moreButton.addEventListener('click', function () {
 
         if (document.body.classList.contains(
             'sg-mobile-menu-open'
         )) {
-            zapriMeni();
+            closeMenu();
         } else {
-            odpriMeni();
+            openMenu();
         }
     });
 
 
-    gumbZapri.addEventListener('click', zapriMeni);
-    ozadje.addEventListener('click', zapriMeni);
+    closeButton.addEventListener('click', closeMenu);
+    backdrop.addEventListener('click', closeMenu);
 
 
     // The Escape key closes the menu.
     // The Tab key keeps focus within the menu.
-    document.addEventListener('keydown', function (dogodek) {
+    document.addEventListener('keydown', function (event) {
 
         if (!document.body.classList.contains(
             'sg-mobile-menu-open'
@@ -463,56 +463,56 @@ function pripraviMobilnoNavigacijo() {
             return;
         }
 
-        if (dogodek.key === 'Escape') {
+        if (event.key === 'Escape') {
 
-            dogodek.preventDefault();
-            zapriMeni();
+            event.preventDefault();
+            closeMenu();
             return;
         }
 
-        if (dogodek.key !== 'Tab') {
+        if (event.key !== 'Tab') {
             return;
         }
 
 
-        const elementi = Array.from(
-            meni.querySelectorAll(
+        const focusableElements = Array.from(
+            menu.querySelectorAll(
                 'a[href], button:not([disabled])'
             )
         );
 
-        const prvi = elementi[0];
-        const zadnji = elementi[elementi.length - 1];
+        const firstElement = focusableElements[0];
+        const lastElement = focusableElements[focusableElements.length - 1];
 
 
         if (
-            dogodek.shiftKey &&
-            document.activeElement === prvi
+            event.shiftKey &&
+            document.activeElement === firstElement
         ) {
-            dogodek.preventDefault();
-            zadnji.focus();
+            event.preventDefault();
+            lastElement.focus();
 
         } else if (
-            !dogodek.shiftKey &&
-            document.activeElement === zadnji
+            !event.shiftKey &&
+            document.activeElement === lastElement
         ) {
-            dogodek.preventDefault();
-            prvi.focus();
+            event.preventDefault();
+            firstElement.focus();
         }
     });
 
 
     // Close the menu when switching to a larger screen.
-    const mobilniZaslon = window.matchMedia(
+    const mobileScreenQuery = window.matchMedia(
         '(max-width: 767px)'
     );
 
-    mobilniZaslon.addEventListener(
+    mobileScreenQuery.addEventListener(
         'change',
-        function (dogodek) {
+        function (event) {
 
-            if (!dogodek.matches) {
-                zapriMeni();
+            if (!event.matches) {
+                closeMenu();
             }
         }
     );
@@ -520,36 +520,36 @@ function pripraviMobilnoNavigacijo() {
 
 
 // Create the mobile profile section in Settings.
-function pripraviNastavitveProfilneSlike() {
+function setupSettingsProfilePhoto() {
 
-    const glavniDel = document.querySelector('main');
+    const mainContent = document.querySelector('main');
 
     if (
-        !glavniDel ||
+        !mainContent ||
         document.getElementById('profile-photo')
     ) {
         return;
     }
 
 
-    const razdelek = document.createElement('section');
+    const settingsSection = document.createElement('section');
 
-    razdelek.id = 'profile-photo';
+    settingsSection.id = 'profile-photo';
 
-    razdelek.className =
+    settingsSection.className =
         'mb-6 rounded-2xl border border-slate-200 ' +
         'bg-white/90 p-5 shadow-lg shadow-slate-200/50 md:hidden';
 
-    razdelek.setAttribute(
+    settingsSection.setAttribute(
         'aria-labelledby',
         'sg-settings-profile-title'
     );
 
 
     // The card is visible only on phones.
-    const slog = document.createElement('style');
+    const styleElement = document.createElement('style');
 
-    slog.textContent = `
+    styleElement.textContent = `
         #profile-photo {
             scroll-margin-top: 16px;
         }
@@ -561,11 +561,11 @@ function pripraviNastavitveProfilneSlike() {
         }
     `;
 
-    document.head.appendChild(slog);
+    document.head.appendChild(styleElement);
 
 
     // Appearance of the profile photo card.
-    razdelek.innerHTML = `
+    settingsSection.innerHTML = `
         <div class="mb-5 flex items-center gap-3">
 
             <span class="flex h-12 w-12 shrink-0 items-center
@@ -645,15 +645,15 @@ function pripraviNastavitveProfilneSlike() {
 
 
     // Add the new card before the other settings.
-    const obvestilo = glavniDel.querySelector('#notice');
+    const notice = mainContent.querySelector('#notice');
 
-    if (obvestilo) {
-        obvestilo.insertAdjacentElement(
+    if (notice) {
+        notice.insertAdjacentElement(
             'afterend',
-            razdelek
+            settingsSection
         );
     } else {
-        glavniDel.prepend(razdelek);
+        mainContent.prepend(settingsSection);
     }
 
 
@@ -662,23 +662,23 @@ function pripraviNastavitveProfilneSlike() {
         'DOMContentLoaded',
         function () {
 
-            const gumb = document.getElementById(
+            const button = document.getElementById(
                 'sg-settings-change-photo'
             );
 
-            const glavniProfil = document.querySelector(
+            const desktopProfileButton = document.querySelector(
                 'aside .sg-avatar-trigger'
             );
 
-            if (gumb && glavniProfil) {
+            if (button && desktopProfileButton) {
 
-                gumb.addEventListener('click', function () {
-                    glavniProfil.click();
+                button.addEventListener('click', function () {
+                    desktopProfileButton.click();
                 });
 
-            } else if (gumb) {
+            } else if (button) {
 
-                gumb.disabled = true;
+                button.disabled = true;
             }
         }
     );
@@ -686,53 +686,53 @@ function pripraviNastavitveProfilneSlike() {
 
 
 // Update the profile photo on mobile.
-function poveziMobilnoProfilnoSliko() {
+function syncMobileProfilePhoto() {
 
-    const slikaVMeniju = document.querySelector(
+    const navProfileImage = document.querySelector(
         '.sg-mobile-profile-image'
     );
 
-    const slikaVNastavitvah = document.getElementById(
+    const settingsProfileImage = document.getElementById(
         'sg-settings-photo-preview'
     );
 
-    const glavnaSlika = document.querySelector(
+    const desktopProfileImage = document.querySelector(
         'aside img[alt="Profile Picture"]'
     );
 
 
     // Update both mobile profile photos.
-    function posodobiSlike(naslovSlike) {
+    function updateImages(imageUrl) {
 
-        if (!naslovSlike) {
+        if (!imageUrl) {
             return;
         }
 
-        if (slikaVMeniju) {
-            slikaVMeniju.src = naslovSlike;
+        if (navProfileImage) {
+            navProfileImage.src = imageUrl;
         }
 
-        if (slikaVNastavitvah) {
-            slikaVNastavitvah.src = naslovSlike;
+        if (settingsProfileImage) {
+            settingsProfileImage.src = imageUrl;
         }
     }
 
 
-    if (glavnaSlika) {
+    if (desktopProfileImage) {
 
-        posodobiSlike(glavnaSlika.src);
+        updateImages(desktopProfileImage.src);
 
 
         // When user.js changes the photo,
         // also update the mobile views.
-        const opazovalec = new MutationObserver(
+        const observer = new MutationObserver(
             function () {
 
-                posodobiSlike(glavnaSlika.src);
+                updateImages(desktopProfileImage.src);
             }
         );
 
-        opazovalec.observe(glavnaSlika, {
+        observer.observe(desktopProfileImage, {
             attributes: true,
             attributeFilter: ['src']
         });
@@ -744,32 +744,32 @@ function poveziMobilnoProfilnoSliko() {
     // Standalone pages may not have a sidebar navigation.
     fetch('/api/profile-photo/status')
 
-        .then(function (odgovor) {
+        .then(function (response) {
 
-            if (!odgovor.ok) {
+            if (!response.ok) {
                 return null;
             }
 
-            return odgovor.json();
+            return response.json();
         })
 
-        .then(function (podatki) {
+        .then(function (data) {
 
             if (
-                podatki &&
-                podatki.hasPhoto
+                data &&
+                data.hasPhoto
             ) {
-                posodobiSlike(
+                updateImages(
                     '/api/profile-photo/image'
                 );
             }
         })
 
-        .catch(function (napaka) {
+        .catch(function (error) {
 
             console.error(
                 'Could not load mobile profile photo.',
-                napaka
+                error
             );
         });
 }

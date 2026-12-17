@@ -1,4 +1,4 @@
-/* Profilna fotografija - ločeno od obstoječega izgleda drugih komponent. */
+/* Profile photo - kept separate from the existing styling of other components. */
 .sg-avatar-trigger {
     position: relative;
     display: inline-flex;

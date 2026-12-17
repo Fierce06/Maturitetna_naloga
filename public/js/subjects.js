@@ -179,7 +179,7 @@ $(document).ready(function () {
     $("#subjectForm").on("submit", function (e) {
         e.preventDefault();
 
-        const podatki = {
+        const subjectData = {
             name: subjectName.value.trim(),
             description: subjectDescription.value.trim(),
             color: selectedColor,
@@ -191,14 +191,14 @@ $(document).ready(function () {
             url: "/api/subjects/",
             method: "POST",
             contentType: "application/json",
-            data: JSON.stringify(podatki),
+            data: JSON.stringify(subjectData),
 
             success: function (response) {
                 if (!response.success) {
                     showErrorModal(response.error || 'Error occurred while creating the subject.');
                     return;
                 }
-                // Predmete ponovno naložimo šele po uspešnem shranjevanju
+                // Reload the subjects only after a successful save
                 allSubjects();
 
                 subjectForm.reset();
